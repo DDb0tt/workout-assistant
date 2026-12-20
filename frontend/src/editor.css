@@ -1,0 +1,56 @@
+.editor {width:clamp(330px,26vw,400px);flex-shrink:0;display:flex;flex-direction:column;background:#fffefa;border-left:1px solid #e4dfd3;font-size:14px;--inset:22px}
+.editor header,.editor footer,.rule-row,.editor .repeat,.editor .back,.editor .choices {display:flex;align-items:center;gap:9px}
+.editor header,.editor footer {justify-content:space-between;padding:0 var(--inset);min-height:72px}
+.editor header h2 {font-size:20px;font-weight:650}
+.editor footer button,.add-rule {display:flex;align-items:center;justify-content:center;gap:6px;height:38px;font-size:13px;border-radius:9px}
+.editor form {min-height:0;display:flex;flex-direction:column;flex:1}
+.edit-scroll {overflow-y:auto;flex:1;min-height:0;scrollbar-width:thin;padding:4px var(--inset) 20px}
+.editor .back {color:#817662;font-size:12px;margin:9px 0}
+.editor h3 {font-size:17px;font-weight:650;margin:11px 0 7px}
+.editor .hint {color:#797469;font-size:13px;line-height:1.7;margin:8px 0 14px}
+.editor .add-rule {border:1px dashed #bca882;width:100%;background:#fbf8f0;color:#77603c;margin:18px 0 15px}
+.rule-row {justify-content:space-between;padding:13px 3px;width:100%;text-align:left;border-bottom:1px solid #efebe2}
+.rule-row strong {font-weight:600;overflow-wrap:anywhere}
+.rule-row svg {color:#918b7d}
+.rule-row small,.rule-row em {display:block;color:#847e71;font-size:12px;margin-top:4px;font-style:normal}
+.editor footer {border-top:1px solid #ece7dc}
+.editor footer button {padding:0 15px;color:#736749}
+.editor footer .primary {margin-left:auto;background:#786445;color:#fff}
+.editor footer .primary:hover {background:#665134}
+.editor .delete,.editor [role=alert],.rule-row em,.editor .caution {color:#9c4830}
+.editor [role=alert] {padding:9px var(--inset);background:#fff0e7;font-size:13px}
+.editor label,.editor .repeat {margin:16px 0 0;font-size:13px;color:#595344;display:block}
+.editor input:not([type=checkbox]),.editor select {display:block;width:100%;border-radius:9px;border:1px solid #ded9cd;margin-top:6px;padding:0 11px;background:white;height:39px;font-size:14px;min-width:0;color:#403a2e}
+.editor .repeat {display:flex}
+.editor input[type=checkbox] {width:15px;height:15px;accent-color:#786445}
+.time-pair {display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.time-pair label {min-width:0}
+.choices {flex-wrap:wrap;margin:14px 0;font-size:13px}
+.choices button {border:1px solid #e6e1d5;padding:7px 11px;border-radius:9px}
+.choices [aria-pressed=true] {color:#68532f;background:#eee4ce;border-color:#c5ad7c}
+.choices button:hover,.rule-row:hover,.add-rule:hover {background:#f6f2e9}
+.day .tracks {user-select:none}
+.day .cell {cursor:crosshair}
+.day .cell:hover {background:#f8f3e7}
+.day .picking,.day .picking:hover {background:#e9dfc8}
+.entry.window {--fill:#eaf1e9;--ink:#44624b;--edge:#94af96;border:1px dashed #93a88e}
+.entry.compact,.entry.shared {margin-block:1px;padding-inline:5px}
+.entry.compact strong,.entry.shared strong {display:block;font-size:12px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:100%}
+.entry.compact small,.entry.shared small,.entry.compact svg,.entry.shared svg {display:none}
+.editing .collapse-btn {display:none}
+button:disabled {cursor:default;opacity:.57}
+@media(min-width:961px) {
+ .editing main {padding-inline:16px}
+ .editing .entry {padding-inline:6px;margin-inline:3px}
+ .editing .entry strong {font-size:13px}
+ .editing .entry small {font-size:11px}
+ .editing .entry small svg {display:none}
+}
+@media(min-width:961px) and (max-width:1210px) {
+ .editing aside {display:none}
+ .editing .entry small {display:none}
+ .editing .entry strong {display:block}
+}
+@media(max-width:960px) {
+ .editor {position:fixed;z-index:8;top:0;right:0;bottom:0;width:min(100%,365px);box-shadow:-16px 0 60px #221b1424}
+}

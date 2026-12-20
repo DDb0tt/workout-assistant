@@ -1,0 +1,379 @@
+{
+  "method": "cp",
+  "status": "OPTIMAL",
+  "sessions": [
+    {
+      "combo": "胸＋臂（三头）",
+      "start": "2026-12-21T18:00",
+      "training_end": "2026-12-21T19:10",
+      "occupied_start": "2026-12-21T18:00",
+      "end": "2026-12-21T19:10"
+    },
+    {
+      "combo": "腿",
+      "start": "2026-12-23T18:30",
+      "training_end": "2026-12-23T19:20",
+      "occupied_start": "2026-12-23T18:30",
+      "end": "2026-12-23T19:20"
+    },
+    {
+      "combo": "背",
+      "start": "2026-12-25T18:00",
+      "training_end": "2026-12-25T18:50",
+      "occupied_start": "2026-12-25T18:00",
+      "end": "2026-12-25T18:50"
+    }
+  ],
+  "metrics": {
+    "D": 0,
+    "M": 0,
+    "P": 0,
+    "T": 170,
+    "training_minutes": 170,
+    "gaps": {
+      "0:胸": 0,
+      "0:背": 0,
+      "0:腿": 0,
+      "0:臂（三头）": 0
+    },
+    "counts": {
+      "0:胸": 1,
+      "0:臂（三头）": 1,
+      "0:腿": 1,
+      "0:背": 1
+    },
+    "removed": [],
+    "added": [],
+    "B": 100,
+    "Q": 3,
+    "G": 6,
+    "C": 0,
+    "R": 0,
+    "U": 0,
+    "E": 0,
+    "F": 0
+  },
+  "validation": [],
+  "elapsed": 0.10555919999978869,
+  "layers": [
+    {
+      "objective": "D",
+      "status": "OPTIMAL",
+      "wall_seconds": 0.017792500000000003,
+      "value": 0,
+      "bound": 0.0
+    },
+    {
+      "objective": "U",
+      "status": "OPTIMAL",
+      "wall_seconds": 0.011939700000000001,
+      "value": 0,
+      "bound": 0.0
+    },
+    {
+      "objective": "E",
+      "status": "OPTIMAL",
+      "wall_seconds": 0.009851500000000001,
+      "value": 0,
+      "bound": 0.0
+    },
+    {
+      "objective": "F",
+      "status": "OPTIMAL",
+      "wall_seconds": 0.007884,
+      "value": 0,
+      "bound": 0.0
+    },
+    {
+      "objective": "P",
+      "status": "OPTIMAL",
+      "wall_seconds": 0.008311,
+      "value": 0,
+      "bound": 0.0
+    },
+    {
+      "objective": "G",
+      "status": "OPTIMAL",
+      "wall_seconds": 0.008229400000000001,
+      "value": 6,
+      "bound": 6.0
+    },
+    {
+      "objective": "C",
+      "status": "OPTIMAL",
+      "wall_seconds": 0.0080447,
+      "value": 0,
+      "bound": 0.0
+    },
+    {
+      "objective": "R",
+      "status": "OPTIMAL",
+      "wall_seconds": 0.008212,
+      "value": 0,
+      "bound": 0.0
+    },
+    {
+      "objective": "Q",
+      "status": "OPTIMAL",
+      "wall_seconds": 0.0055926000000000005,
+      "value": 3,
+      "bound": 3.0
+    },
+    {
+      "objective": "B",
+      "status": "OPTIMAL",
+      "wall_seconds": 0.006003700000000001,
+      "value": 100,
+      "bound": 100.0
+    }
+  ],
+  "seed": 0,
+  "candidate_count": 30,
+  "candidate_seconds": 0.0004837999999836029,
+  "build_seconds": 0.0023142999998526648,
+  "search_seconds": 0.10223330000007991,
+  "plan": [
+    {
+      "combo": "胸＋臂（三头）",
+      "start": "2026-12-21T18:00",
+      "training_end": "2026-12-21T19:10",
+      "occupied_start": "2026-12-21T18:00",
+      "end": "2026-12-21T19:10",
+      "label": "胸＋臂（三头）",
+      "duration": 70,
+      "fixed": false,
+      "contributions": {
+        "胸": 1,
+        "臂（三头）": 1
+      },
+      "recovery_groups": [
+        "chest",
+        "triceps"
+      ],
+      "recovery_after_minutes": {
+        "chest": 2880,
+        "triceps": 2880
+      },
+      "exercises": [
+        {
+          "name": "平板卧推",
+          "part": "胸"
+        },
+        {
+          "name": "上斜卧推",
+          "part": "胸"
+        },
+        {
+          "name": "夹胸",
+          "part": "胸"
+        },
+        {
+          "name": "三头下压",
+          "part": "臂（三头）"
+        }
+      ]
+    },
+    {
+      "combo": "腿",
+      "start": "2026-12-23T18:30",
+      "training_end": "2026-12-23T19:20",
+      "occupied_start": "2026-12-23T18:30",
+      "end": "2026-12-23T19:20",
+      "label": "腿",
+      "duration": 50,
+      "fixed": false,
+      "contributions": {
+        "腿": 1
+      },
+      "recovery_groups": [
+        "legs"
+      ],
+      "recovery_after_minutes": {
+        "legs": 2880
+      },
+      "exercises": [
+        {
+          "name": "杠铃深蹲",
+          "part": "腿"
+        }
+      ]
+    },
+    {
+      "combo": "背",
+      "start": "2026-12-25T18:00",
+      "training_end": "2026-12-25T18:50",
+      "occupied_start": "2026-12-25T18:00",
+      "end": "2026-12-25T18:50",
+      "label": "背",
+      "duration": 50,
+      "fixed": false,
+      "contributions": {
+        "背": 1
+      },
+      "recovery_groups": [
+        "back",
+        "biceps"
+      ],
+      "recovery_after_minutes": {
+        "back": 2880,
+        "biceps": 2880
+      },
+      "exercises": [
+        {
+          "name": "坐姿高位下拉",
+          "part": "背"
+        }
+      ]
+    }
+  ],
+  "parameters": {
+    "goals": {
+      "胸": {
+        "target": 1,
+        "max": 3,
+        "weight": 1,
+        "auto": true,
+        "lower": 1,
+        "upper": 1
+      },
+      "背": {
+        "target": 1,
+        "max": 3,
+        "weight": 1,
+        "auto": true,
+        "lower": 1,
+        "upper": 1
+      },
+      "腿": {
+        "target": 1,
+        "max": 3,
+        "weight": 1,
+        "auto": true,
+        "lower": 1,
+        "upper": 1
+      },
+      "臂（三头）": {
+        "target": 1,
+        "max": 3,
+        "weight": 1,
+        "auto": true,
+        "lower": 1,
+        "upper": 1
+      }
+    },
+    "frequency": {
+      "weekly_capacity": 3,
+      "minimum_sessions": 3,
+      "uncoverable": [],
+      "lower": 1,
+      "upper": 1
+    },
+    "daily_sessions": 1,
+    "weekly_days": 3,
+    "max_session_minutes": 90,
+    "catalog_limits": {
+      "max_parts": 2,
+      "warmup_minutes": 10,
+      "reserve_step_minutes": 10,
+      "part_minutes": {
+        "胸": 40,
+        "背": 40,
+        "腿": 40,
+        "肩": 30,
+        "腹": 20,
+        "臀": 30,
+        "臂（二头）": 20,
+        "臂（三头）": 20,
+        "全身": 30
+      }
+    },
+    "recovery_minutes": {
+      "legs": 2880,
+      "glutes": 2880,
+      "chest": 2880,
+      "back": 2880,
+      "shoulders": 1440,
+      "core": 1440,
+      "biceps": 2880,
+      "triceps": 2880,
+      "forearms": 1440,
+      "full_body": 1440
+    }
+  },
+  "selection": {
+    "selected": [
+      "平板卧推",
+      "上斜卧推",
+      "夹胸",
+      "坐姿高位下拉",
+      "三头下压",
+      "杠铃深蹲"
+    ],
+    "recommendation_seed": 2055,
+    "unscheduled_selected": [],
+    "offered": {
+      "腿": [
+        "弓步蹲"
+      ],
+      "背": [
+        "坐姿绳索划船",
+        "引体向上"
+      ],
+      "臂（二头）": [
+        "哑铃弯举",
+        "锤式弯举"
+      ],
+      "臂（三头）": [
+        "三头后伸"
+      ]
+    }
+  },
+  "progress": {
+    "records": [],
+    "completed": 0,
+    "missed": 0,
+    "completed_minutes": 0,
+    "completed_counts": {
+      "胸": 0,
+      "背": 0,
+      "腿": 0,
+      "臂（三头）": 0
+    },
+    "uncovered_selected": []
+  },
+  "weekly": [
+    {
+      "completed": 0,
+      "missed": 0,
+      "completed_minutes": 0,
+      "completed_counts": {
+        "胸": 0,
+        "背": 0,
+        "腿": 0,
+        "臂（三头）": 0
+      },
+      "uncovered_selected": [],
+      "training_days": 3,
+      "day_gap": 0,
+      "start": "2026-12-21",
+      "end": "2026-12-27",
+      "closed": false,
+      "counts": {
+        "胸": 1,
+        "背": 1,
+        "腿": 1,
+        "臂（三头）": 1
+      },
+      "gaps": {
+        "胸": 0,
+        "背": 0,
+        "腿": 0,
+        "臂（三头）": 0
+      },
+      "weighted_gap": 0,
+      "pending": 3,
+      "pending_minutes": 170,
+      "recovery_until": {}
+    }
+  ]
+}

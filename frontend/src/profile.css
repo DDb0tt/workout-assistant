@@ -1,0 +1,73 @@
+.progress-steps {display:flex;align-items:center;justify-content:space-between;margin:0 var(--inset) 10px;gap:5px}
+.progress-steps button {color:#796c55;font-size:13px;display:flex;align-items:center;gap:6px;white-space:nowrap;padding:4px 0}
+.progress-steps b {display:grid;place-items:center;width:25px;height:25px;border-radius:50%;font:600 12px 'Segoe UI';background:#ede8dc}
+.progress-steps [aria-current] {font-weight:650;color:#715835}
+.progress-steps [aria-current] b,.progress-steps button:hover b {color:white;background:#806944}
+.library-page h1 {font-size:clamp(19px,1.7vw,26px);font-weight:660}
+.library-page>.library {overflow:auto;scrollbar-width:thin;background:#fffefa;padding:clamp(16px,2.25vw,34px);border:1px solid #e6e2d9;border-radius:18px}
+.library-top,.part-tabs,.exercise-grid button,.search-box,.preset,.value-row,.goal-line,.advanced header,.advanced footer,.room-switch {display:flex;align-items:center}
+.library-top {gap:10px;justify-content:space-between}
+.search-box {width:min(460px,100%);min-width:0;border:1px solid #e1ded3;background:white;border-radius:10px;padding:0 12px;gap:9px;color:#918675}
+.search-box:focus-within {border-color:#ab8f68;box-shadow:0 0 0 2px #c2ab7722}
+.library .search-box input[type=search] {border:0;background:transparent;color:#454035;outline:none;padding:0;margin:0;height:40px;min-width:0;width:100%;font-size:14px}
+.part-tabs {flex-wrap:wrap;gap:7px;margin:19px 0}
+.part-tabs button,.only,.preset button {border-radius:9px;padding:8px 15px;background:#f4f2eb;font-size:14px;color:#665f51;white-space:nowrap}
+.only {border:1px solid #e4ddcf;padding-inline:16px;background:#faf7ef}
+.part-tabs button:hover,.only:hover,.preset button:hover {background:#ece5d7}
+.part-tabs button[aria-pressed=true],.only[aria-pressed=true],.preset button[aria-pressed=true] {background:#786445;color:white}
+.part-group {margin-top:25px}
+.part-group h3,.editor .part-group h3 {font-size:16px;font-weight:650;margin-bottom:11px}
+.exercise-grid {display:grid;grid-template-columns:repeat(auto-fill,minmax(196px,1fr));gap:12px}
+.exercise-grid button {justify-content:space-between;text-align:left;background:#fff;border:1px solid #e8e4db;border-radius:12px;gap:6px;color:#454034;padding:15px;font-weight:550;font-size:14px}
+.exercise-grid button svg {color:#aca595}
+.exercise-grid button:hover {border-color:#bda678;background:#fcfaf4}
+.exercise-grid button[aria-pressed=true] {background:#f5edda;color:#76592c;border-color:#d6bc89}
+.exercise-grid button[aria-pressed=true] svg {stroke-width:2.6;color:#916e38}
+.exercise-grid small {display:block;font-size:12px;line-height:1.4;color:#827e73;font-weight:400;margin-top:4px}
+.empty {text-align:center;color:#837965;margin:48px 0;font-size:14px}
+.empty button {display:block;text-decoration:underline;margin:10px auto}
+.mini .library-top {gap:6px}
+.mini .search-box {padding-inline:8px;gap:5px}
+.mini .search-box input[type=search] {font-size:13px}
+.mini .part-tabs,.advanced .part-tabs {gap:5px;margin-block:12px}
+.mini .part-tabs button,.mini .only,.advanced .part-tabs button {padding:6px 9px;font-size:13px}
+.mini .part-group {margin-top:16px}
+.mini .part-group h3 {font-size:14px;margin-bottom:7px}
+.mini .exercise-grid {grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}
+.mini .exercise-grid button {padding:11px 8px;font-size:13px;border-radius:9px;gap:2px}
+.limits h3 {margin-block:19px 12px}
+.limits .preset {gap:4px;margin-bottom:12px}
+.preset button {flex:1;padding:8px 4px;font-size:13px}
+.advanced {position:fixed;inset:0 0 0 auto;margin:0;border-radius:18px 0 0 18px;width:min(402px,100%);height:100dvh;max-width:100%;max-height:100dvh}
+.advanced form {display:flex;flex-direction:column;height:100%;font-size:14px}
+.advanced header,.advanced footer {justify-content:space-between;min-height:74px;padding:0 24px}
+.advanced h2 {font-size:20px;font-weight:650}
+.advanced footer {border-top:1px solid #eae5da}
+.advanced-body {padding:0 24px 22px;flex:1;overflow:auto;scrollbar-width:thin}
+.room-switch {justify-content:space-between;padding:12px 0 19px}
+.room-switch input {width:17px;height:17px;accent-color:var(--accent)}
+.advanced details {border-top:1px solid #ece7db;padding:6px 0}
+.advanced summary {cursor:pointer;font-size:15px;font-weight:600;padding:13px 0}
+.advanced summary::marker {color:#a38e66}
+.advanced select {width:100%;padding:9px;border:1px solid #dfd9cd;border-radius:8px;background:white}
+.advanced .hint {font-size:13px;color:#857c69;margin:0 0 12px;line-height:1.65}
+.value-row,.editor label.value-row {display:flex;gap:9px;margin:0 0 10px;font-size:14px}
+.value-row span {flex:1}
+.value-row small,.goal-line small {font-size:12px;color:#8c816e;font-weight:400}
+.value-row input,.editor .value-row input[type=number] {width:78px;height:35px;padding:0 7px;margin:0;border:1px solid #dfdacf;background:white;text-align:center;border-radius:8px}
+.goal-line {gap:9px;padding:8px 0;justify-content:space-between}
+.goal-line strong {flex:1}
+.goal-line small {display:block}
+.goal-line .value-row {font-size:12px;gap:3px;margin:0}
+.goal-line input {width:60px}
+.advanced [role=alert],.storage-notice {padding:12px;background:#fff0e7;color:#99452e}
+.storage-notice {position:fixed;bottom:10px;left:10px;z-index:20}
+@media(max-width:690px) {
+ .library-page>.library {padding:13px}
+ .exercise-grid {grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+ .exercise-grid button {padding:11px;font-size:13px}
+ .part-tabs button {font-size:13px;padding:6px 10px}
+ .exercise-grid small {font-size:11px;overflow-wrap:anywhere}
+ .advanced-body {padding-inline:14px}
+ .goal-line {gap:5px}
+}

@@ -1,0 +1,20 @@
+{
+  "start": "2026-12-21T00:00",
+  "weeks": 1,
+  "windows": [
+    {"start": "2026-12-21T18:00", "end": "2026-12-21T19:30"},
+    {"start": "2026-12-23T18:00", "end": "2026-12-23T19:30"},
+    {"start": "2026-12-25T18:00", "end": "2026-12-25T19:30"}
+  ],
+  "events": [],
+  "recommendation_seed": 2055,
+  "selected": ["平板卧推", "上斜卧推", "夹胸", "坐姿高位下拉", "三头下压", "杠铃深蹲"],
+  "settings": {
+    "weekly_days": 3,
+    "max_session_minutes": 90,
+    "max_parts": 2,
+    "daily_sessions": 1,
+    "goals": {},
+    "recovery_hours_by_group": {}
+  }
+}

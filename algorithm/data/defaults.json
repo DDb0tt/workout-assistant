@@ -1,0 +1,16 @@
+{
+  "weekly_days": 3,
+  "daily_sessions": 1,
+  "max_session_minutes": 90,
+  "max_parts": 2,
+  "warmup_minutes": 10,
+  "part_minutes": {
+    "胸": 40, "背": 40, "腿": 40, "肩": 30, "腹": 20, "臀": 30,
+    "臂（二头）": 20, "臂（三头）": 20, "全身": 30
+  },
+  "recovery_hours_by_group": {
+    "legs": 48, "glutes": 48, "chest": 48, "back": 48,
+    "shoulders": 24, "core": 24, "biceps": 48, "triceps": 48,
+    "forearms": 24, "full_body": 24
+  }
+}
