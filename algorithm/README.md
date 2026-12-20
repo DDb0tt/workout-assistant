@@ -1,6 +1,6 @@
 # 健身训练排程
 
-## 第一阶段验收
+## 排程算法
 
 当前实现可以脱离网站执行初排和重排。使用 OR-Tools CP-SAT 按部位组合安排训练，保留 44 个动作与 9 个训练部位。示例固定推荐种子 2055，所有日期、课程、训练时长和恢复参数均用于模拟。
 
@@ -21,17 +21,17 @@
 
 动作清单是备忘。三头下压已选，二头未选，因此二头动作仅在计划生成后的 selection.offered 中出现。详见[默认参数](data/defaults.json)和[产品流程](docs/新版训练规划需求与模型建议.md)。
 
-### 本机复跑
+### 运行示例
 
-在项目根目录 team project 的 PowerShell 中依次运行。现有独立环境已安装依赖。
+在仓库根目录使用 PowerShell。若只运行算法，创建 Python 3.12 虚拟环境后执行 `.\.venv\Scripts\python.exe -m pip install -r algorithm/requirements.txt`。已按[根目录说明](../README.md)安装后端依赖的用户可直接运行。
 
-```powershell
-.\.venv\Scripts\python.exe -m algorithm algorithm/examples/selected.json --output algorithm/results/selected.json
-.\.venv\Scripts\python.exe -m algorithm algorithm/examples/conflict.json --reference algorithm/results/selected.json --output algorithm/results/conflict.json
-.\.venv\Scripts\python.exe -m pytest -q algorithm/tests
-```
+~~~powershell
+$initial = Join-Path $env:TEMP 'workout-assistant-initial.json'
+.\.venv\Scripts\python.exe -m algorithm algorithm/examples/selected.json --output $initial
+.\.venv\Scripts\python.exe -m algorithm algorithm/examples/conflict.json --reference $initial
+~~~
 
-去掉 `--output` 可只看终端结果。其他电脑可用 Python 3.12 执行 `python -m venv .venv`，再运行 `.\.venv\Scripts\python.exe -m pip install -r requirements-dev.txt`。
+初排结果写入系统临时目录，重排结果显示在终端。仓库内的演示文件保持不变。
 
 ### 从代码调用
 
@@ -64,4 +64,4 @@ print(updated["metrics"])
 
 算法测试包含 9 个部位全部 512 种子集的最少场次对照、固定训练、跨周恢复和日程冲突重排。这些是模拟排程测试，训练时长和恢复参数仍需实际数据校准。
 
-[后端接口](../backend/README.md)复用本目录的公开入口。旧版网站保留在原项目目录。
+[后端接口](../backend/README.md)复用本目录的公开入口。

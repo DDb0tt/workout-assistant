@@ -1,40 +1,70 @@
-# 健身训练排程
+# 练序 · Workout Assistant
 
-当前完成算法、本地后端和日程编辑。算法和后端使用 Python 3.12，共用根目录的 .venv。
+练序根据日程、可用时间和个人动作库生成连续两周的健身计划。排程时会避开课程和事务，检查肌群恢复间隔，并尽量让每周训练日保持规律。遇到临时冲突，可以锁定想保留的场次，再重新规划。
 
-| 目录 | 内容 |
-|---|---|
-| [algorithm](algorithm/README.md) | 数学模型、求解器、动作数据、输入示例、结果和算法测试 |
-| [backend](backend/README.md) | FastAPI 服务、Pydantic 数据模型和接口测试 |
-| [frontend](frontend/README.md) | 日程编辑、动作库、制定计划和重排，按周本地保存 |
+## 快速开始
 
-## 日程编辑
+以下命令适用于 Windows PowerShell。请先安装 Git、Python 3.12 和 Node.js 24（含 npm）。项目在本机运行，无需数据库或 API 密钥。
 
-在项目根目录执行 `npm.cmd --prefix frontend run dev`，打开 [本机日程表](http://127.0.0.1:5173/)。首次安装依赖时先执行 `npm.cmd --prefix frontend ci`。浏览与编辑可独立运行，实际生成和重排需同时启动下方 FastAPI 服务。
-
-## 后端启动
-
-在 team project 根目录的 PowerShell 中运行。已有虚拟环境时直接执行下面的命令。
+### 1. 首次安装
 
 ~~~powershell
-.\.venv\Scripts\python.exe -B -m uvicorn backend.main:app --host 127.0.0.1 --port 8000
-~~~
-
-打开 [接口文档](http://127.0.0.1:8000/docs)，展开 POST /api/plan，点击 Try it out，再点 Execute。接着用 POST /api/replan 的内置示例查看周一临时开会后的调整。前台运行时按 Ctrl+C 停止。
-
-## 环境与测试
-
-换电脑时先用 Python 3.12 创建环境并安装开发依赖。
-
-~~~powershell
+git clone https://github.com/DDb0tt/workout-assistant.git
+Set-Location workout-assistant
 python -m venv .venv
-.\.venv\Scripts\python.exe -m pip install -r requirements-dev.txt
+.\.venv\Scripts\python.exe -m pip install -r backend/requirements.txt
+npm.cmd --prefix frontend ci
 ~~~
 
-运行算法和后端测试。
+已有项目副本时，从仓库根目录执行最后三行即可。后端依赖已包含排程算法所需的包。前端会读取 `algorithm/data` 中的动作和默认参数，请保留完整仓库。
+
+### 2. 启动后端
+
+在仓库根目录执行以下命令，保持终端运行。
 
 ~~~powershell
-.\.venv\Scripts\python.exe -B -m pytest -q -p no:cacheprovider
+.\.venv\Scripts\python.exe -m uvicorn backend.main:app --host 127.0.0.1 --port 8000
 ~~~
 
-只运行一部分时在命令末尾加 algorithm/tests 或 backend/tests。仅部署后端可安装 backend/requirements.txt。
+[健康检查](http://127.0.0.1:8000/api/health)应返回 `{"status":"ok"}`。[接口文档](http://127.0.0.1:8000/docs)提供初排和重排示例。
+
+### 3. 启动前端
+
+在仓库根目录打开第二个终端。
+
+~~~powershell
+npm.cmd --prefix frontend run dev
+~~~
+
+打开[练序日程表](http://127.0.0.1:5173/)。日程、动作库和计划保存在当前浏览器中，`127.0.0.1` 和 `localhost` 的记录相互独立。
+
+下次使用只需重复第 2、3 步。停止服务时，在两个终端分别按 Ctrl+C。
+
+## 试排一份计划
+
+1. 切到下一个完整周，点击「制定计划」，保留示例日程。
+2. 在「可用时间」中为周一、周五、周六、周日各添加一个 90 分钟的时段，选择每周重复。
+3. 跳过固定训练，选择平板卧推、坐姿高位下拉和杠铃深蹲。
+4. 保留每周最多 3 天、每次最多 90 分钟，点击「生成两周计划」。点击「下周计划」查看另一周。
+
+临时有事时，使用「重新规划」尽量保留原安排。修改动作库后，使用「制定计划」重新生成，替换未来安排并清除对应的临时锁定。
+
+## 项目结构
+
+| 模块 | 技术与说明 |
+|---|---|
+| [排程算法](algorithm/README.md) | Python、OR-Tools CP-SAT、[数学模型](algorithm/docs/数学模型.md)、[初排](algorithm/results/selected.json)与[重排](algorithm/results/conflict.json)示例 |
+| [后端接口](backend/README.md) | FastAPI、Pydantic、Uvicorn，含临时会议重排示例 |
+| [前端界面](frontend/README.md) | React、TypeScript、Vite、Tailwind CSS，含日程编辑和训练记录说明 |
+
+## 开发与测试
+
+开发依赖包含运行依赖和测试工具。在仓库根目录执行以下命令，无需启动前后端服务。
+
+~~~powershell
+.\.venv\Scripts\python.exe -m pip install -r requirements-dev.txt
+.\.venv\Scripts\python.exe -m pip check
+.\.venv\Scripts\python.exe -m pytest -q
+npm.cmd --prefix frontend test
+npm.cmd --prefix frontend run build
+~~~
