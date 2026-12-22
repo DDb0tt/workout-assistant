@@ -1,4 +1,4 @@
-"""Greedy baseline and lexicographic CP-SAT with one shared search budget."""
+"""Greedy baseline and legacy or two-stage CP-SAT with a shared search budget."""
 from time import perf_counter
 
 from ortools.sat.python import cp_model
@@ -7,9 +7,15 @@ from .constraints import build_constraints
 from .domain import candidates, check_input, dt, evaluate, key, required, session
 from .objectives import build_objectives
 from .validate import validate
+from .weighted import build_weighted, reduce_candidates
 
 
-def solve(data, method="cp", reference=None, limit=10.0, seed=0):
+def solve(data, method="cp", reference=None, limit=10.0, seed=0, *, strategy="legacy"):
+    if strategy not in ("weighted", "legacy"):
+        raise ValueError("Unknown scheduling strategy")
+    weighted = strategy == "weighted"
+    if weighted and ("catalog_limits" not in data or method == "greedy"):
+        raise ValueError("Weighted planning requires catalog CP-SAT input")
     if method not in ("greedy", "cp", "stable"):
         raise ValueError("Unknown scheduling method")
     if limit <= 0:
@@ -21,7 +27,15 @@ def solve(data, method="cp", reference=None, limit=10.0, seed=0):
     if issues:
         return dict(method=method, status="INPUT_CONFLICT", sessions=[],
                     validation=issues, metrics=None, elapsed=perf_counter()-started)
-    items = candidates(data)
+    old = None
+    if weighted:
+        previous = [s for s in reference or [] if dt(s["start"]) >= dt(data["now"])]
+        if reference is not None:
+            old = {key(s) for s in previous}
+        items = candidates(data, buffered=True, reference=previous)
+        items = reduce_candidates(data, items, locked, old or set())
+    else:
+        items = candidates(data)
     lookup = {key(s): i for i, s in enumerate(items)}
     if any(key(s) not in lookup for s in locked):
         return dict(method=method, status="INPUT_CONFLICT", sessions=[],
@@ -49,7 +63,11 @@ def solve(data, method="cp", reference=None, limit=10.0, seed=0):
                       candidate_count=len(items), candidate_seconds=candidate_time,
                       seed=None, layers=[])
     problem = build_constraints(data, items, locked, lookup)
-    objectives = build_objectives(data, problem, method, reference)
+    scoring = {}
+    if weighted:
+        objectives, explain = build_weighted(data, problem, locked, old)
+    else:
+        objectives = build_objectives(data, problem, method, reference)
     model, x = problem.model, problem.x
     build_seconds = perf_counter()-started-candidate_time
     search_start = perf_counter()
@@ -85,6 +103,10 @@ def solve(data, method="cp", reference=None, limit=10.0, seed=0):
         value = int(engine.value(expression))
         record.update(value=value, bound=engine.best_objective_bound)
         layers.append(record)
+        if weighted:
+            scoring = {"strategy": strategy, "scoring": explain(engine)}
+            if name == "quality" or (stage != cp_model.OPTIMAL and value > 0):
+                break
         model.add(expression == value)
         model.clear_hints()
         for variable in x:
@@ -96,7 +118,7 @@ def solve(data, method="cp", reference=None, limit=10.0, seed=0):
     return finish(data, selected, method, reference, "OPTIMAL" if optimal else "FEASIBLE",
                   started, layers=layers, seed=seed, candidate_count=len(items),
                   candidate_seconds=candidate_time, build_seconds=build_seconds,
-                  search_seconds=perf_counter()-search_start)
+                  search_seconds=perf_counter()-search_start, **scoring)
 
 
 def finish(data, selected, method, reference, status, started, **extra):
@@ -104,6 +126,9 @@ def finish(data, selected, method, reference, status, started, **extra):
     issues = validate(data, selected)
     if issues:
         raise AssertionError(f"Invalid solver output: {issues}")
+    metrics = evaluate(data, selected, reference)
+    if "scoring" in extra:
+        metrics.update(extra["scoring"].pop("metrics"))
     return dict(method=method, status=status, sessions=selected,
-                metrics=evaluate(data, selected, reference), validation=issues,
+                metrics=metrics, validation=issues,
                 elapsed=perf_counter()-started, **extra)

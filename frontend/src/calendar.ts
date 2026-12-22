@@ -42,6 +42,8 @@ export type Entry = {
   locked?: boolean
   outcome?: "completed" | "missed"
   changed?: boolean
+  depart?: string
+  returnAt?: string
 }
 
 function course(day: number, from: number, to: number, title: string, location: string): Entry {
@@ -66,7 +68,7 @@ const regular = [
 export const workouts: Entry[] = [
   {day:0, start:'16:00', end:'17:10', title:'胸 + 三头', tone:'training', location:'健身房',
     exercises:['平板卧推','上斜卧推','夹胸','三头下压']},
-  {day:2, start:'10:15', end:'11:35', title:'腿 + 臀', tone:'training', location:'健身房',
+  {day:2, start:'10:15', end:'11:05', title:'臀腿', tone:'training', location:'健身房',
     exercises:['杠铃深蹲','坐姿腿屈伸','臀推']},
   {day:4, start:'19:00', end:'20:10', title:'背 + 二头', tone:'training', location:'健身房',
     exercises:['坐姿高位下拉','坐姿绳索划船','哑铃弯举']},
@@ -84,6 +86,7 @@ export type Rule = Entry & {
   id: string
   on?: string // If absent, the same weekday repeats every week.
   penalty?: 0 | 1
+  exerciseParts?: string[]
 }
 export const labels = {sand:'日程',window:'可用时间',training:'固定训练'} as const
 export type Mode = keyof typeof labels
@@ -106,24 +109,40 @@ export function weekRules(rules:Rule[],focus:Date) {
     .sort((a,b)=>a.day-b.day || a.start.localeCompare(b.start))
 }
 
-export function checkRule(r:Rule,rules:Rule[]) {
+export function travelBounds(item:Entry,minutes:number) {
+  if(item.tone!=='training' || !minutes || !item.start || !item.end)
+    return {depart:undefined,returnAt:undefined}
+  const shift=(time:string,offset:number)=>{
+    const [h,m]=time.split(':').map(Number)
+    const total=h*60+m+offset
+    if(total<0 || total>1440) return ''
+    return [Math.floor(total/60),total%60].map(v=>String(v).padStart(2,'0')).join(':')
+  }
+  return {depart:shift(item.start,-Math.floor(minutes/2)),returnAt:shift(item.end,Math.ceil(minutes/2))}
+}
+
+export function checkRule(r:Rule,rules:Rule[],travel=0) {
   if (!r.start || !r.end || r.start>=r.end) return '结束时间须晚于开始时间，且在同一天内。'
   if (r.tone==='sand' && !r.title.trim()) return '请填写日程名称。'
   if (r.tone==='training' && !r.exercises?.length) return '请至少选择一个训练动作。'
+  const {depart,returnAt}=travelBounds(r,travel)
+  if(depart==='' || returnAt==='') return '往返路程超出当天，请调整训练时间。'
   const conflict=rules.find(o=>o.id!==r.id && o.day===r.day &&
-    (!r.on || !o.on || r.on===o.on) && r.start<o.end && r.end>o.start &&
+    (!r.on || !o.on || r.on===o.on) && (depart??r.start)<(o.returnAt??o.end) && (returnAt??r.end)>(o.depart??o.start) &&
     o.tone!=='window' && r.tone!=='window' &&
     (o.tone==='training' || r.tone==='training'))
-  if (conflict) return '与'+(conflict.on || '每'+weekdays[r.day])+' '+conflict.start+' 的「'+conflict.title+'」冲突。'
+  if (conflict) return (travel?'含往返路程的训练与':'与')+(conflict.on || '每'+weekdays[r.day])+' '+conflict.start+' 的「'+conflict.title+'」冲突。'
   return ''
 }
 
-export function fitsWindow(fixed:Rule,week:Rule[]) {
-  return week.some(w=>w.tone==='window' && w.day===fixed.day && w.start<=fixed.start && w.end>=fixed.end)
+export function fitsWindow(fixed:Rule,week:Rule[],travel=0) {
+  const {depart,returnAt}=travelBounds(fixed,travel)
+  if(depart==='' || returnAt==='') return false
+  return week.some(w=>w.tone==='window' && w.day===fixed.day && w.start<=(depart??fixed.start) && w.end>=(returnAt??fixed.end))
 }
 
 export function rangeFor(item:Entry): [number,number] {
-  const span=spanFor(item.start,item.end)
+  const span=spanFor(item.depart||item.start,item.returnAt||item.end)
   if (span) return span
   // Short breaks and times outside the visible day use the nearest following row.
   const next=slots.findIndex(slot=>slot.start>=item.end)

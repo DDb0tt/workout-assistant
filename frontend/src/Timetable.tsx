@@ -62,11 +62,18 @@ function Weekday({date, today, items, inspect, select}: {
         const Icon=item.outcome==='completed'?Check:item.outcome==='missed'?X:item.locked?Lock:Dumbbell
         const state=item.outcome==='completed'?'已完成':item.outcome==='missed'?'漏练':item.locked?'已锁定':''
         const time = item.start+'–'+item.end
-        return <button key={index} title={item.title+' '+time+' '+state} style={placement}
-          className={'entry '+item.tone+(item.changed?' changed':'')+(item.outcome?' '+item.outcome:'')+(span[1]-span[0]===1 && ![6,12].includes(span[0])?' compact':'')+(count>1?' shared':'')} onClick={()=>inspect(item)}
-          aria-label={item.title+' '+time+' '+item.location+' '+state}>
+        const out=training && item.depart && item.depart!==item.start ? item.depart : ''
+        const back=training && item.returnAt && item.returnAt!==item.end ? item.returnAt : ''
+        const route=out || back
+        const detail=[item.title,out && out+' 出发',training?'训练 '+time:time,
+          back && back+' 返回',item.location,state].filter(Boolean).join(' · ')
+        return <button key={index} title={detail} style={placement}
+          className={'entry '+item.tone+(route?' route':'')+(item.changed?' changed':'')+(item.outcome?' '+item.outcome:'')+(span[1]-span[0]===1 && ![6,12].includes(span[0])?' compact':'')+(count>1?' shared':'')} onClick={()=>inspect(item)}
+          aria-label={detail}>
+          {out && <span className="journey outbound"><span>{out} 出发</span></span>}
           <strong>{training && <Icon className={state?"state-icon":""} size={17} strokeWidth={2.25}/>}{item.title}</strong>
-          <small>{training || !item.location ? time : <><MapPin size={12}/>{item.location}</>}</small>
+          <small>{route ? <>{item.start}–<wbr/>{item.end}</> : training || !item.location ? time : <><MapPin size={12}/>{item.location}</>}</small>
+          {back && <span className="journey inbound"><span>{back} 返回</span></span>}
         </button>
       })}
     </div>

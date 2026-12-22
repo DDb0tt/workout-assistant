@@ -1,8 +1,8 @@
 import { Steps } from './Preferences'
 import { useState } from 'react'
 import { ArrowRight, ChevronLeft, ChevronRight, Clock3, Plus, Trash2, X } from 'lucide-react'
-import { items, parts } from './profile'
-import { checkRule, dateKey, days, fitsWindow, labels, modes, weekdays, weekRules, type Mode, type Rule } from './calendar'
+import { allItems, parts, type CustomExercise } from './profile'
+import { travelBounds, checkRule, dateKey, days, fitsWindow, labels, modes, weekdays, weekRules, type Mode, type Rule } from './calendar'
 import './editor.css'
 
 export type Edit = {mode:Mode, draft?:Rule}
@@ -18,10 +18,13 @@ type Props = {
   change:(edit:Edit|null)=>void
   focus:Date
   rules:Rule[]
+  custom:CustomExercise[]
+  travel:number
   save:(rules:Rule[])=>boolean
 }
 
-export function Editor({edit,change,focus,rules,save,toPersonal}:Props) {
+export function Editor({edit,change,focus,rules,save,toPersonal,custom,travel}:Props) {
+  const items=allItems(custom)
   const {mode,draft}=edit
   const [error,setError]=useState('')
   const [part,setPart]=useState('胸')
@@ -46,10 +49,12 @@ export function Editor({edit,change,focus,rules,save,toPersonal}:Props) {
     const item={...draft,id:/^(example|special)-/.test(draft.id)?crypto.randomUUID():draft.id,title:draft.title.trim(),location:draft.location.trim()}
     if(mode==='window') item.title=item.penalty?'备选时段':'偏好时段'
     if(mode==='training') {
-      item.title=[...new Set(item.exercises?.map(name=>
-        items.find(a=>a.name===name)!.primary_body_part))].join(' + ')
+      Object.assign(item,travelBounds(item,travel))
+      item.exerciseParts=(item.exercises??[]).map(name=>items.find(a=>a.name===name)?.primary_body_part??'未知部位')
+      if(!remove && item.exerciseParts.includes('未知部位')) {setError('动作库缺少所选动作，请重新选择。');return}
+      item.title=[...new Set(item.exerciseParts)].join(' + ')
     }
-    const reason=remove?'':checkRule(item,rules.filter(r=>r.id!==draft.id))
+    const reason=remove?'':checkRule(item,rules.filter(r=>r.id!==draft.id),travel)
     if(reason) {setError(reason);return}
     const next=rules.filter(o=>o.id!==draft.id)
     if(!remove) next.push(item)
@@ -75,7 +80,7 @@ export function Editor({edit,change,focus,rules,save,toPersonal}:Props) {
         {list.map(item=><button key={item.id} className="rule-row"
           onClick={()=>change({mode,draft:item})}>
           <div><strong>{item.title}</strong><small>{item.on?item.on.slice(5):'每'+weekdays[item.day]}　{item.start}–{item.end}</small>
-            {mode==='training' && !fitsWindow(item,week) && <em>本周缺少覆盖此训练的可用时间</em>}
+            {mode==='training' && !fitsWindow(item,week,travel) && <em>本周可用时间未覆盖训练和往返路程</em>}
           </div><ChevronRight size={16}/>
         </button>)}
       </div>
@@ -108,7 +113,8 @@ export function Editor({edit,change,focus,rules,save,toPersonal}:Props) {
         {mode==='window' && <div className="choices">{['偏好时段','备选时段'].map((name,i)=>
           <button type="button" key={i} aria-pressed={draft.penalty===i} onClick={()=>patch({penalty:i===1?1:0})}>{name}</button>)}</div>}
         {mode==='training' && <>
-          {!fitsWindow(draft,week) && <p className="hint caution">请补充覆盖这场训练的可用时间。</p>}
+          <p className="hint">填写正式训练时间，往返另留 {travel} 分钟。</p>
+          {!fitsWindow(draft,week,travel) && <p className="hint caution">可用时间需覆盖训练和往返路程。</p>}
           <label>训练部位<select value={part} onChange={e=>setPart(e.target.value)}>
             {parts.map(p=><option key={p}>{p}</option>)}</select></label>
           <div className="choices">{items.filter(x=>x.primary_body_part===part).map(({name})=>{

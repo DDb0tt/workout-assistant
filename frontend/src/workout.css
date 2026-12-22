@@ -28,12 +28,22 @@
 .entry.missed {opacity:.68;text-decoration:line-through}
 .entry.training.compact strong {display:flex;gap:3px}
 .day .entry.training strong .state-icon {display:inline-block;flex-shrink:0}
+.clear-plans {display:flex;align-items:center;gap:6px;white-space:nowrap;color:#796849;font-size:14px;height:39px;padding:0 7px;border-radius:9px}
+.clear-plans:hover {color:#964d37;background:#f7ece4}
+@media(max-width:1100px) {
+  .clear-plans span {display:none}
+}
+@media(max-width:960px) {
+  .clear-plans {margin-left:auto}
+  .toolbar .clear-plans ~ .create {margin-left:0}
+}
 @media(max-width:780px) {
-  .replan {margin-left:auto;height:34px;padding:6px}
+  .clear-plans,.replan {height:34px;padding:6px}
   .replan span {display:none}
   .toolbar .replan+.create {margin-left:0}
 }
 @media(max-width:480px) {
+  .toolbar:has(.clear-plans) .next-plan {display:none}
   .toolbar .replan+.create span {display:none}
   .toolbar .replan+.create {padding:0 6px}
 }

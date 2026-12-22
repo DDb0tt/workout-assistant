@@ -96,14 +96,16 @@ def spacing_cost(data, model, active):
     return sum(cost) + closing
 
 
-def rhythm_objectives(data, problem):
+def rhythm_objectives(data, problem, *, cross_week=False):
     model = problem.model
     origin = date.fromisoformat(data["start"][:10])
     active = {(day-origin).days: flag for week in problem.days.values()
               for day, flag in week.items()}
     adjacent, changed = [], []
+    if cross_week and origin - timedelta(days=1) in data["prior_training_days"]:
+        adjacent.append(active.get(0, 0))
     for i in range(7*data["weeks"]):
-        if i % 7 and i in active and i-1 in active:
+        if (cross_week or i % 7) and i in active and i-1 in active:
             both = model.new_bool_var(f"consecutive_{i}")
             model.add_min_equality(both, [active[i-1], active[i]])
             adjacent.append(both)

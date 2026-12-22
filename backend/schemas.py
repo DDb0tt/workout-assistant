@@ -72,10 +72,16 @@ class Settings(Input):
     max_session_minutes: Positive | None = None
     max_parts: Positive | None = None
     warmup_minutes: Count | None = None
+    travel_minutes: Count | None = None
     part_minutes: dict[str, Positive] | None = None
     goals: dict[str, Goal] | None = None
-    recovery_hours: Count | None = None
-    recovery_hours_by_group: dict[str, Count] | None = None
+    recovery_days: dict[str, Count] | None = None
+    linked_days: dict[str, Count] | None = None
+
+
+class CustomExercise(Input):
+    name: Name
+    part: Name
 
 
 class PlanRequest(Input):
@@ -83,6 +89,8 @@ class PlanRequest(Input):
     weeks: int = Field(default=1, ge=1, le=8)
     now: Minute | None = None
     windows: list[Window]
+    custom_exercises: list[CustomExercise] = Field(default_factory=list)
+    prior_part_dates: dict[str, str] = Field(default_factory=dict, description="各部位在规划期之前最后一次已完成的训练日期")
     events: list[Event] = Field(default_factory=list)
     fixed: list[FixedTraining] = Field(default_factory=list)
     selected: list[Name] = Field(default_factory=list, description="个人动作库，只有固定训练时可为空")
@@ -151,8 +159,6 @@ class Workout(Session):
     fixed: bool
     exercises: list[Memo]
     contributions: dict[str, int]
-    recovery_groups: list[str]
-    recovery_after_minutes: dict[str, int]
 
 
 class Record(Workout):
@@ -186,7 +192,21 @@ class Week(Completion):
     recovery_until: dict[str, Minute]
 
 
+class Scoring(BaseModel):
+    coverage: float = Field(description="第一阶段加权缺口，包含完全漏练的逾期附加成本")
+    quality: float = Field(description="第二阶段综合成本，越低越好")
+    components: dict[str, float] = Field(description="各项加权成本，负值表示奖励")
+    extra_visits: int
+    buffer_misses: int
+    unknown_history: list[str]
+
+
 class Metrics(BaseModel):
+    S0: int
+    S1: int
+    H: float
+    E_minus: int
+    E_plus: int
     D: int
     U: int
     E: int
@@ -221,10 +241,12 @@ class Parameters(BaseModel):
     weekly_days: int
     max_session_minutes: int
     catalog_limits: dict[str, int | dict[str, int]]
-    recovery_minutes: dict[str, int]
+    rest_days: dict[str, dict[str, int]]
 
 
 class PlanResult(BaseModel):
+    strategy: Literal["weighted"]
+    scoring: Scoring
     method: Literal["cp", "stable"]
     status: Literal["OPTIMAL", "FEASIBLE"]
     sessions: list[Session]

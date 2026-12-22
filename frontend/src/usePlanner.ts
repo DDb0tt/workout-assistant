@@ -1,7 +1,7 @@
 import { useMemo, useRef, useState } from 'react'
 import { addDays, addWeeks, format } from 'date-fns'
-import { cards, conflictMessage, fetchPlan, key, minute, planDates, priorTrainingDays, readPair, readWeek,
-  replanStart, requestFor, splitResult, storePair, weekKey, weekPreview, type WeekPlan } from './planner'
+import { cards, conflictMessage, fetchPlan, key, minute, planDates, priorTraining, readPair, readWeek,
+  replanStart, requestFor, savedPlanKeys, splitResult, storePair, weekKey, weekPreview, type WeekPlan } from './planner'
 import type {Rule} from './calendar'
 import type {Profile} from './profile'
 
@@ -26,6 +26,25 @@ export function usePlanner(focus:Date, rules:Rule[], profile:Profile, finish:()=
       return false
     }
     return true
+  }
+
+  function clearPlans() {
+    if(running.current) return
+    try {
+      const keys=savedPlanKeys(localStorage)
+      if(!keys.length) {
+        setMessage('没有可清除的训练计划。')
+        return
+      }
+      if(!window.confirm('确定清除所有周的训练计划吗？\n\n过去和未来的计划、临时锁定、已完成及漏练记录都会删除，无法撤销。\n日程、可用时间、固定训练、动作库和设置都会保留。')) return
+      for(const k of keys) localStorage.removeItem(k)
+      setMessage('已清除所有周的训练计划和执行记录。')
+    } catch {
+      setMessage('未能清除全部计划，请检查浏览器的存储权限。')
+    }
+    setAsk('')
+    setChanges([])
+    bump(n=>n+1)
   }
 
   function startForReplan(now:Date) {
@@ -61,7 +80,8 @@ export function usePlanner(focus:Date, rules:Rule[], profile:Profile, finish:()=
     running.current=true
     setBusy(true)
     try {
-      const request=requestFor(start,now,rules,profile,before[0],stable,before[1],priorTrainingDays(start,localStorage))
+      const prior=priorTraining(start,localStorage)
+      const request=requestFor(start,now,rules,profile,before[0],stable,before[1],prior.days,prior.byPart)
       const result=await fetchPlan(request)
       const pair=splitResult(start,rules,before,result,stable)
       const erased=dates.filter((_,i)=>!pair[i].result?.plan.length &&
@@ -77,12 +97,14 @@ export function usePlanner(focus:Date, rules:Rule[], profile:Profile, finish:()=
       const second=format(dates[1],'M月d日')+' 起的一周'
       const saved=stable?'已重新规划。':'计划已保存。'
       const partial=result.metrics.D?'部分目标未满足。':''
-      setMessage(!next.ready ? second+next.detail :
-        saved+partial+second+'，首场为 '+next.detail+'。')
+      const notice=result.strategy!=='weighted'?'当前后端仍在使用旧版排程，请重启后端。':
+        result.status==='FEASIBLE'?'已找到可行计划，尚未证明最优。':''
+      setMessage(notice+(!next.ready ? second+next.detail :
+        saved+partial+second+'，首场为 '+next.detail+'。'))
     } catch(err) {
       setMessage(err instanceof Error?err.message:'未能生成计划，请重试。')
     } finally {running.current=false;setBusy(false)}
   }
 
-  return {week,following,nextPreview,save,entries,run,busy,ask,setAsk,message,setMessage,changes,onCalendarChange}
+  return {week,following,nextPreview,save,entries,run,clearPlans,busy,ask,setAsk,message,setMessage,changes,onCalendarChange}
 }

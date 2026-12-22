@@ -1,7 +1,6 @@
 """History validation and per-week reports, independent of HTTP."""
 from datetime import timedelta
 
-from .catalog import PRIMARY_GROUP
 from .domain import dt, session, stamp
 from .validate import validate
 
@@ -59,7 +58,7 @@ def summarize_weeks(data, result, records):
     origin, now = dt(data["start"]), dt(data["now"])
     goals = data["goals"]
     summaries = []
-    previous = []
+    previous = data["prior_part_dates"].copy()
     for index in range(data["weeks"]):
         start = origin + timedelta(weeks=index)
         end = start + timedelta(weeks=1)
@@ -70,14 +69,13 @@ def summarize_weeks(data, result, records):
         counts = {p: progress["completed_counts"][p] + sum(p in s["contributions"] for s in plan)
                   for p in goals}
         gaps = {p: max(0, goal["target"] - counts[p]) for p, goal in goals.items()}
-        # Include indirect involvement and the longest deadline from any earlier week.
+        # Earliest allowed date at the start of the week, including linked parts.
         recovery = {}
         for p in goals:
-            muscle = PRIMARY_GROUP[p]
-            until = max((dt(s["training_end"]) + timedelta(minutes=s["recovery_after_minutes"][muscle])
-                         for s in previous if muscle in s["recovery_after_minutes"]), default=start)
-            if until > start:
-                recovery[p] = stamp(until)
+            remaining = max((data["rest_days"][old].get(p, 0)+1-(start.date()-day).days
+                             for old, day in previous.items()), default=0)
+            if remaining > 0:
+                recovery[p] = stamp(start + timedelta(days=remaining))
         days = len({s["start"][:10] for s in past + plan if s.get("status") != "missed"})
         summaries.append(dict(**progress, training_days=days, day_gap=data["weekly_days"]-days, start=start.date().isoformat(),
                               end=(end - timedelta(days=1)).date().isoformat(),
@@ -85,6 +83,9 @@ def summarize_weeks(data, result, records):
                               weighted_gap=sum(goals[p]["weight"] * gap for p, gap in gaps.items()),
                               pending=len(plan), pending_minutes=sum(s["duration"] for s in plan),
                               recovery_until=recovery))
-        previous.extend(s for s in past if s["status"] == "completed")
-        previous.extend(plan)
+        for item in past + plan:
+            if item.get("status") != "missed":
+                for part in item["contributions"]:
+                    day = dt(item["start"]).date()
+                    previous[part] = max(day, previous.get(part, day))
     return summaries

@@ -1,13 +1,13 @@
 import { Detail } from './Detail'
 import { usePlanner } from './usePlanner'
-import { key, readWeek, weekPreview, type Card } from './planner'
+import { key, readWeek, resolveFixedRules, weekPreview, type Card } from './planner'
 import { Advanced, Library, Limits, Steps } from './Preferences'
 import { loadProfile, profileKey, type Profile } from './profile'
 import { modes } from './calendar'
 import './profile.css'
 import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react'
 import { addDays, addMonths, addWeeks, format, isSameDay, isSameMonth, startOfMonth } from 'date-fns'
-import { CalendarDays, ChevronDown, ChevronLeft, ChevronRight, RotateCw, Dumbbell,
+import { CalendarDays, ChevronDown, ChevronLeft, ChevronRight, RotateCw, Trash2, Dumbbell,
   Maximize, Menu, Minimize, PanelLeftClose, PanelLeftOpen, Plus, Settings2, X } from 'lucide-react'
 import { dateKey, days, monday, weekdays, type Entry } from './calendar'
 import { Timetable } from './Timetable'
@@ -91,7 +91,7 @@ export function App() {
     catch {return null}
   })
   const [samples]=useState(()=>initialRules(today))
-  const rules=saved??samples
+  const rules=resolveFixedRules(saved??samples,profile.custom_exercises,profile.travel_minutes)
   function finish() {setPanel(null);setPersonal(0);setEdit(null)}
   const planner=usePlanner(focus,rules,profile,finish)
   const {week:plan,run,busy,ask,message}=planner
@@ -191,7 +191,7 @@ export function App() {
         <h1>我的训练动作</h1>
         <button className="create ml-auto" onClick={()=>go(0)}><Plus size={18}/>制定计划</button>
       </div>
-      <Library {...prefs}/>
+      <Library {...prefs} rules={rules}/>
     </main> : <main>
       <div className="toolbar flex items-center">
         <button className="mobile icon-btn" aria-label="菜单" onClick={()=>setMobileNav(true)}><Menu size={21}/></button>
@@ -211,6 +211,8 @@ export function App() {
         <button className="icon-btn expand" title={zen?'退出专注模式':'专注模式'} onClick={()=>setZen(!zen)}>
           {zen?<Minimize size={19}/>:<Maximize size={19}/>}
         </button>
+        {!edit && !personal && <button type="button" className="clear-plans" aria-label="清除计划" title="清除所有周的训练计划"
+          disabled={busy} onClick={planner.clearPlans}><Trash2 size={16}/><span>清除计划</span></button>}
         {!edit && !personal && plan.result && <button className="replan" aria-label="重新规划" title="重新规划" disabled={busy}
           onClick={()=>run(true)}><RotateCw size={16}/><span>重新规划</span></button>}
         {!edit && !personal && <button className="create" aria-label="制定计划" onClick={()=>setEdit({mode:'sand'})}><Plus size={18}/><span>制定计划</span></button>}
@@ -223,7 +225,7 @@ export function App() {
       {personal===3 ? <>
         <div className="edit-scroll">
           <h3>我的训练动作</h3>
-          <Library {...prefs} compact/>
+          <Library {...prefs} rules={rules} compact/>
         </div>
         <footer><button onClick={()=>go(2)}>上一步</button><button className="primary" onClick={()=>go(4)}>下一步<ChevronRight size={16}/></button></footer>
       </> : <form onSubmit={e=>{
@@ -239,7 +241,7 @@ export function App() {
       </form>}
     </section>}
     {status && <div role="alert" className="storage-notice">{status}</div>}
-    {edit && <Editor toPersonal={go} key={edit.draft?.id??edit.mode} edit={edit} change={setEdit} rules={rules} focus={focus} save={save}/>}
+    {edit && <Editor travel={profile.travel_minutes} custom={profile.custom_exercises} toPersonal={go} key={edit.draft?.id??edit.mode} edit={edit} change={setEdit} rules={rules} focus={focus} save={save}/>}
     {picker && <MonthPicker focus={focus} today={today} jump={jump} close={()=>setPicker(false)}/>}
     {panel==='settings' ? <Advanced {...prefs} close={()=>setPanel(null)}/> :
       panel && <Detail card={panel} week={plan} profile={profile} save={planner.save} close={()=>setPanel(null)}

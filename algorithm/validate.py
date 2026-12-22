@@ -26,11 +26,13 @@ def validate(data, selected):
         fixed = data["modules"][s["combo"]].get("fixed", False)
         if fixed and key(s) not in {key(r) for r in data["fixed"]}:
             errors.append(f"Invalid fixed instance: {key(s)}")
-        if (not fixed and t.minute % 30) or t.second or not (origin <= lo and now <= lo and hi <= horizon):
+        if ("catalog_limits" not in data and not fixed and t.minute % 30) or t.second or not (origin <= lo and now <= lo and hi <= horizon):
             errors.append(f"Invalid start or horizon: {key(s)}")
         if lo.date() != (hi-timedelta(microseconds=1)).date():
             errors.append("Overnight sessions unsupported")
         duration = (hi-lo).total_seconds()/60
+        if "catalog_limits" in data:
+            duration = (dt(s["training_end"])-t).total_seconds()/60
         if duration > data["max_session_minutes"]:
             errors.append(f"Single-session budget exceeded: {key(s)}")
         if not any(dt(w["start"]) <= lo and hi <= dt(w["end"]) for w in data["windows"]):
@@ -48,6 +50,10 @@ def validate(data, selected):
         if "catalog_limits" in data:
             mod = data["modules"][s["combo"]]
             limits = data["catalog_limits"]
+            for old, previous_day in data["prior_part_dates"].items():
+                for part in mod["contributions"]:
+                    if (dt(s["start"]).date()-previous_day).days <= data["rest_days"][old].get(part, 0):
+                        errors.append(f"{old} 与 {part} 间隔不足，上一场为 {previous_day}，本次为 {s['start'][:10]}")
             parts = {a["part"] for a in mod["exercises"]}
             included = {a["name"] for a in mod["exercises"]}
             if (len(included) != len(mod["exercises"])
@@ -63,7 +69,7 @@ def validate(data, selected):
                 if mod["duration"] != limits["warmup_minutes"] + sum(limits["part_minutes"][p] for p in parts):
                     errors.append(f"Invalid duration: {s['combo']}")
                 for pair in combinations(sorted(parts), 2):
-                    default = bool({"腹", "全身"}.intersection(pair)) or frozenset(pair) in PAIR_POINTS
+                    default = bool({"腹", "有氧"}.intersection(pair)) or frozenset(pair) in PAIR_POINTS
                     if not data.get("pairs", {}).get("|".join(pair), default):
                         errors.append(f"Forbidden pair: {pair}")
         w = (dt(s["start"]).date()-origin.date()).days//7
@@ -84,6 +90,14 @@ def validate(data, selected):
         first, second = sorted((a, b), key=lambda s: s["start"])
         if dt(first["occupied_start"]) < dt(second["end"]) and dt(second["occupied_start"]) < dt(first["end"]):
             errors.append(f"Training intervals overlap: {key(first)}, {key(second)}")
+        if "rest_days" in data:
+            delta = (dt(second["start"]).date()-dt(first["start"]).date()).days
+            for p in data["modules"][first["combo"]]["contributions"]:
+                for q in data["modules"][second["combo"]]["contributions"]:
+                    required_days = data["rest_days"][p].get(q, 0)
+                    if (delta == 0 and p == q) or (0 < delta <= required_days):
+                        errors.append(f"{p} 与 {q} 间隔不足，{first['start'][:10]}、{second['start'][:10]}")
+            continue
         common = (set(data["modules"][first["combo"]]["recovery_groups"]) &
                   set(data["modules"][second["combo"]]["recovery_groups"]))
         interval = (dt(second["start"])-dt(first["training_end"])).total_seconds()/60

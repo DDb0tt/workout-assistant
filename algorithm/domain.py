@@ -5,7 +5,7 @@ from itertools import combinations
 import json
 from pathlib import Path
 from .rhythm import score_days
-from .catalog import PAIR_POINTS, compile_selection, weekly_pairs
+from .catalog import PAIR_POINTS, solo_points, compile_selection, weekly_pairs
 
 
 def dt(value):
@@ -37,7 +37,13 @@ def session(data, combo, start):
     mod = data["modules"][combo]
     t = dt(start) if isinstance(start, str) else start
     end = t + timedelta(minutes=mod["duration"])
-    step = data.get("catalog_limits", {}).get("reserve_step_minutes", 30)
+    if "catalog_limits" in data:
+        travel = data["catalog_limits"]["travel_minutes"]
+        outbound = travel // 2
+        return dict(combo=combo, start=stamp(t), training_end=stamp(end),
+                    occupied_start=stamp(t-timedelta(minutes=outbound)),
+                    end=stamp(end+timedelta(minutes=travel-outbound)))
+    step = 30
     reserve = ((mod["duration"] + mod.get("after", 0) + step - 1) // step) * step
     if mod.get("fixed"):
         reserve = mod["duration"]
@@ -71,6 +77,14 @@ def conflict(data, a, b):
                dt(b["occupied_start"]), dt(b["end"])):
         return True
     first, second = sorted((a, b), key=lambda x: x["start"])
+    if "rest_days" in data:
+        delta = (dt(second["start"]).date() - dt(first["start"]).date()).days
+        parts = data["modules"][first["combo"]]["contributions"]
+        others = data["modules"][second["combo"]]["contributions"]
+        if not delta:
+            return bool(parts.keys() & others.keys())
+        return any(delta <= data["rest_days"][p].get(q, 0) for p in parts for q in others)
+    # Legacy non-catalog inputs use explicit minute intervals.
     shared = (set(data["modules"][first["combo"]]["recovery_groups"]) &
               set(data["modules"][second["combo"]]["recovery_groups"]))
     gap = (dt(second["start"])-dt(first["training_end"])).total_seconds() / 60
@@ -89,7 +103,7 @@ def check_input(data):
     for name in ("weekly_days", "max_session_minutes"):
         if not isinstance(data[name], int) or data[name] < 0:
             raise ValueError(f"Invalid budget {name}")
-    for group, rule in data["recovery_minutes"].items():
+    for group, rule in data.get("recovery_minutes", {}).items():
         if not isinstance(rule, int) or rule < 0:
             raise ValueError(f"Invalid recovery interval {group}")
     for group, goal in data["goals"].items():
@@ -102,7 +116,7 @@ def check_input(data):
                 or any(not isinstance(mod.get(k, 0), int) or mod.get(k, 0) < 0
                        for k in ("before", "after"))):
             raise ValueError(f"Invalid duration {name}")
-        if any(g not in data["recovery_minutes"] for g in mod["recovery_groups"]):
+        if "rest_days" not in data and any(g not in data["recovery_minutes"] for g in mod["recovery_groups"]):
             raise ValueError(f"Unknown recovery group {name}")
         if any(g not in data["goals"] or not isinstance(n, int) or n < 0
                for g, n in mod["contributions"].items()):
@@ -142,18 +156,33 @@ def required(data):
     return list({key(s): s for s in instances + data.get("locked", [])}.values())
 
 
-def candidates(data):
+def candidates(data, *, buffered=False, reference=()):
     start, end = bounds(data)
     now = dt(data["now"])
-    # Mandatory instances have already passed full validation in solve().
-    result = {key(s): session(data, *key(s)) for s in data.get("fixed", [])
-              if dt(s["start"]) >= now}
+    # Required starts, including off-grid locks, have already passed full validation.
+    result = {key(s): session(data, *key(s)) for s in required(data)}
+    outbound = data.get("catalog_limits", {}).get("travel_minutes", 0) // 2
     completed = history(data)
+    prior = data.get("prior_part_dates", {})
+    busy_ends = [dt(e["end"]) for e in data["events"]]
+    extra = {dt(s["start"]) for s in reference}
+    if buffered:
+        extra.update(edge + timedelta(minutes=outbound+delay)
+                     for edge in busy_ends for delay in (10, 20))
+    busy_ends.extend(dt(s["end"]) for s in completed + list(result.values()))
     for window in data["windows"]:
-        t = max(start, now, dt(window["start"]))
-        t = t.replace(second=0, microsecond=0)
-        t += timedelta(minutes=(-t.minute) % 30)
-        while t < min(end, dt(window["end"])):
+        first = max(start, now, dt(window["start"]))
+        stop = min(end, dt(window["end"]))
+        t = first + timedelta(minutes=(-first.minute) % 30)
+        starts = {t for t in extra if first <= t < stop}
+        while t < stop:
+            starts.add(t)
+            t += timedelta(minutes=30)
+        if "catalog_limits" in data:
+            # Also allow immediate departure at the edge of a free interval.
+            starts.update(edge + timedelta(minutes=outbound) for edge in [first, *busy_ends]
+                          if first <= edge < stop)
+        for t in sorted(starts):
             for combo, mod in data["modules"].items():
                 if mod.get("fixed"):
                     continue
@@ -162,14 +191,16 @@ def candidates(data):
                 fits = (lo >= start and lo >= now and hi <= end
                         and lo.date() == (hi-timedelta(microseconds=1)).date()
                         and mod["duration"] <= data["max_session_minutes"]
-                        and minutes(s) <= data["max_session_minutes"]
+                        and ("catalog_limits" in data or minutes(s) <= data["max_session_minutes"])
                         and any(dt(w["start"]) <= lo and hi <= dt(w["end"])
                                 for w in data["windows"]))
+                if fits and any((t.date()-day).days <= data["rest_days"][p].get(q, 0)
+                                for p, day in prior.items() for q in mod["contributions"]):
+                    continue
                 if (fits and not any(overlap(lo, hi, dt(e["start"]), dt(e["end"]))
                                      for e in data["events"])
                         and not any(conflict(data, s, h) for h in completed)):
                     result[key(s)] = s
-            t += timedelta(minutes=30)
     return sorted(result.values(), key=lambda s: (s["start"], s["combo"]))
 
 
@@ -214,7 +245,9 @@ def evaluate(data, selected, reference=None):
     if "catalog_limits" in data:
         metrics["B"] = recent_load(data, completed + list(selected))
         pairs = weekly_pairs(data, completed + list(selected), week)
-        metrics["Q"] = sum(PAIR_POINTS[pair] for _, pair in pairs)
+        metrics["Q"] = sum(PAIR_POINTS[pair] for _, pair in pairs) + sum(
+            solo_points(data["modules"][s["combo"]]["contributions"])
+            for s in completed + list(selected))
         auto = [p for p, g in data["goals"].items() if g["auto"]]
         dates = {(week(data, s["start"]), dt(s["start"]).date()) for s in completed + list(selected)}
         metrics.update(score_days(data, {day for _, day in dates}))

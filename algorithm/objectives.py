@@ -2,7 +2,7 @@
 from datetime import timedelta
 from itertools import combinations
 
-from .catalog import PAIR_POINTS, weekly_pairs
+from .catalog import PAIR_POINTS, solo_points, weekly_pairs
 from .domain import RECENT_WEIGHTS, bounds, dt, key, preference, week
 from .models import Objective, ScheduleModel
 from .rhythm import rhythm_objectives
@@ -103,7 +103,9 @@ def build_objectives(data, problem: ScheduleModel, method, reference) -> list[Ob
     if "catalog_limits" in data:
         objectives.extend(rhythm_objectives(data, problem))
         past_pairs = weekly_pairs(data, done, week)
-        rewards = []
+        rewards = [solo_points(data["modules"][s["combo"]]["contributions"]) for s in done]
+        rewards.extend(solo_points(data["modules"][s["combo"]]["contributions"]) * x[i]
+                       for i, s in enumerate(items))
         for w in range(data["weeks"]):
             options = [(x[i], data["modules"][s["combo"]]["contributions"])
                        for i, s in enumerate(items) if week(data, s["start"]) == w]

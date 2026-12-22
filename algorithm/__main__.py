@@ -16,10 +16,13 @@ def main():
     parser.add_argument("input", type=Path, help="排程输入 JSON")
     parser.add_argument("--reference", type=Path, help="上次生成的完整结果，用于重排")
     parser.add_argument("--output", type=Path, help="保存完整结果 JSON")
+    parser.add_argument("--strategy", choices=["weighted", "legacy"], default="weighted",
+                        help="两阶段综合评分或旧版逐项优化")
     args = parser.parse_args()
     try:
         raw = read(args.input)
-        result = replan(raw, read(args.reference)) if args.reference else plan(raw)
+        result = (replan(raw, read(args.reference), strategy=args.strategy) if args.reference
+                  else plan(raw, strategy=args.strategy))
         if args.output:
             if args.output.resolve() in {p.resolve() for p in (args.input, args.reference) if p}:
                 parser.error("输出文件不能覆盖输入或参照计划。")
@@ -33,7 +36,7 @@ def main():
     for s in result["plan"]:
         t = datetime.fromisoformat(s["start"])
         weekday = "一二三四五六日"[t.weekday()]
-        print(f"{t:%m/%d} 周{weekday}  {t:%H:%M}–{s['end'][11:]}  {s['label']}")
+        print(f"{t:%m/%d} 周{weekday}  {t:%H:%M}–{s['training_end'][11:]}  {s['label']}")
         print("  " + "、".join(a["name"] for a in s["exercises"]))
     freq = result["parameters"]["frequency"]
     print(f"理论容量 {freq['weekly_capacity']} 场  最少覆盖 {freq['minimum_sessions']} 场"
@@ -43,7 +46,13 @@ def main():
     m = result["metrics"]
     print(f"覆盖缺口 D={m['D']}  天数缺口 U={m['U']}  频次偏差 E={m['E']}  "
           f"频次差异 F={m['F']}  偏好惩罚 P={m['P']}  搭配得分 Q={m['Q']}  近期负荷惩罚 B={m['B']}")
-    print(f"间隔偏差 G={m['G']}  周内连练 C={m['C']}  跨周日期差异 R={m['R']}")
+    scope = "自然日" if "scoring" in result else "周内"
+    print(f"间隔偏差 G={m['G']}  {scope}连练 C={m['C']}  跨周日期差异 R={m['R']}")
+    if "scoring" in result:
+        score = result["scoring"]
+        print(f"加权覆盖缺口 {score['coverage']:.4f}  综合成本 {score['quality']:.4f}")
+        print("各项成本", "  ".join(f"{k}={v:.4f}" for k, v in score["components"].items() if v))
+        print("阶段", "  ".join(f"{r['objective']} {r['status']}" for r in result["layers"]))
     if args.reference:
         print(f"改动量 M={m['M']}  移出 {len(m['removed'])} 次  排入 {len(m['added'])} 次")
     print(f"预计剩余占用 {m['T']} 分钟")

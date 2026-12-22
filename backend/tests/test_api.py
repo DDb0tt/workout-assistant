@@ -41,13 +41,18 @@ async def test_config_is_safe_for_library_stage(client):
     response = await client.get("/api/config")
     cfg = response.json()
     assert set(cfg) == {"items", "parts", "muscles", "defaults"}
-    assert len(cfg["items"]) == 44 and len(cfg["parts"]) == 9
+    assert len(cfg["items"]) == 44
+    assert cfg["parts"] == ["胸", "背", "臀腿", "肩", "腹", "臂（二头）", "臂（三头）", "有氧"]
     assert cfg["defaults"] == algorithm.config()["defaults"]
 
 
 async def test_round_trip_full_response_and_minimal_previous(client, raw):
     first = (await client.post("/api/plan", json=raw)).json()
-    reference = algorithm.plan(raw)
+    reference = algorithm.plan(raw, strategy="weighted")
+    assert first["strategy"] == "weighted"
+    assert [o["objective"] for o in first["layers"]] == ["coverage", "quality"]
+    assert first["scoring"] == reference["scoring"]
+    assert sum(first["scoring"]["components"].values()) == pytest.approx(first["scoring"]["quality"])
     for k in ("plan", "selection", "metrics", "weekly", "progress", "parameters", "sessions"):
         assert first[k] == reference[k]
     changed = deepcopy(CHANGED["input"])
@@ -59,7 +64,12 @@ async def test_round_trip_full_response_and_minimal_previous(client, raw):
     assert updated["metrics"]["M"] == 2 and updated["metrics"]["D"] == 0
     assert updated["sessions"][:2] == first["sessions"][1:]
     assert updated["selection"]["offered"] == first["selection"]["offered"]
-    assert updated["sessions"] == (await client.post("/api/replan", json=CHANGED)).json()["sessions"]
+    assert updated["strategy"] == "weighted"
+    assert updated["scoring"]["components"]["M"] == 2
+    # A previous result saved before the upgrade has no score or strategy.
+    previous = {k: first[k] for k in ("sessions", "selection")}
+    minimal = await client.post("/api/replan", json=dict(input=changed, previous=previous))
+    assert minimal.json()["sessions"] == updated["sessions"]
 
 
 async def test_no_seed_and_no_automatic_second_arm(client, raw):
@@ -151,6 +161,8 @@ async def test_cors_for_local_vite_only(client):
 async def test_pair_overrides(client, raw, names, enabled, gap):
     lookup = {i["name"]: i["primary_body_part"] for i in algorithm.config()["items"]}
     key = "|".join(sorted(lookup[name] for name in names))
+    # Allow 90 minutes for chest + back plus 20 minutes for the round trip.
+    raw["windows"] = [dict(start="2026-12-21T18:00", end="2026-12-21T19:50")]
     raw.update(selected=names, settings=dict(weekly_days=1, pairs={key: enabled}))
     r = await client.post("/api/plan", json=raw)
     assert r.status_code == 200
@@ -159,11 +171,25 @@ async def test_pair_overrides(client, raw, names, enabled, gap):
     assert (await client.post("/api/plan", json=raw)).status_code == 422
 
 
+async def test_short_window_uses_last_completed_date(client, raw):
+    raw.update(selected=["哑铃弯举", "侧平举"], settings={"weekly_days": 2},
+               prior_part_dates={"臂（二头）": "2026-12-07", "肩": "2026-12-11"})
+    for window in raw["windows"][:2]:
+        window["end"] = window["end"][:11] + "19:00"
+    raw["windows"] = raw["windows"][:2]
+    response = await client.post("/api/plan", json=raw)
+    assert response.status_code == 200
+    result = response.json()
+    assert [s["combo"] for s in result["sessions"]] == ["臂（二头）", "肩"]
+    assert (result["metrics"]["S0"], result["metrics"]["S1"]) == (2, 0)
+    assert result["scoring"]["unknown_history"] == []
+
+
 async def test_cross_week_spacing_metrics(client, raw):
     raw["prior_training_days"] = ["2026-12-20"]
     response = await client.post("/api/plan", json=raw)
     assert response.status_code == 200
     scores = response.json()["metrics"]
-    assert (scores["G"], scores["C"], scores["R"]) == (22, 0, 0)
+    assert (scores["G"], scores["C"], scores["R"]) == (22, 1, 0)
     raw["prior_training_days"] = ["2026-12-21"]
     assert (await client.post("/api/plan", json=raw)).status_code == 422

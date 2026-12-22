@@ -3,25 +3,36 @@ from itertools import combinations
 
 from ortools.sat.python import cp_model
 
-from .domain import bounds, conflict, dt, history, key, week
+from .domain import bounds, conflict, dt, history, key, minutes, week
 from .models import ScheduleModel
 
 
 def catalog_intervals(model, data, items, x):
-    """A session occupies each muscle until its own recovery deadline."""
+    """Time overlap is checked in minutes. Recovery is checked on distinct calendar dates."""
     origin, _ = bounds(data)
-    by_group = {}
+    occupied, choices = [], {}
     for i, s in enumerate(items):
         mod = data["modules"][s["combo"]]
-        start = int((dt(s["start"]) - origin).total_seconds() // 60)
-        by_group.setdefault("occupied", []).append(model.new_optional_fixed_size_interval_var(
-            start, mod["duration"], x[i], f"occupied_{i}"))
-        for group, gap in mod["recovery_after_minutes"].items():
-            interval = model.new_optional_fixed_size_interval_var(
-                start, mod["duration"] + gap, x[i], f"{group}_{i}")
-            by_group.setdefault(group, []).append(interval)
-    for intervals in by_group.values():
-        model.add_no_overlap(intervals)
+        start = dt(s["start"])
+        offset = int((dt(s["occupied_start"])-origin).total_seconds() // 60)
+        occupied.append(model.new_optional_fixed_size_interval_var(
+            offset, minutes(s), x[i], f"occupied_{i}"))
+        for part in mod["contributions"]:
+            choices.setdefault((start.date(), part), []).append(x[i])
+    if occupied:
+        model.add_no_overlap(occupied)
+    # A Boolean equal to the sum also rules out repeating a part twice in one day.
+    flags = {}
+    for (day, part), variables in choices.items():
+        flag = model.new_bool_var(f"train_{day}_{part}")
+        model.add(flag == sum(variables))
+        flags.setdefault(day, {})[part] = flag
+    for first, second in combinations(sorted(flags), 2):
+        distance = (second-first).days
+        for part, flag in flags[first].items():
+            for other, rest in data["rest_days"][part].items():
+                if distance <= rest and other in flags[second]:
+                    model.add(flag + flags[second][other] <= 1)
 
 
 def build_constraints(data, items, locked, lookup) -> ScheduleModel:

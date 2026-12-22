@@ -12,13 +12,13 @@ class ScheduleConflict(ValueError):
     """Mandatory sessions cannot coexist with the supplied constraints."""
 
 
-def replan(raw: dict, previous: dict) -> dict:
+def replan(raw: dict, previous: dict, *, strategy="legacy") -> dict:
     """Keep post-plan recommendations stable after a calendar change."""
     selection = previous["selection"]
     if set(selection["selected"]) != set(raw.get("selected", [])):
         raise ValueError("原选动作已改变，请先重新生成初始计划。")
     raw = dict(raw, recommendation_seed=selection["recommendation_seed"])
-    return plan(raw, reference=previous["sessions"])
+    return plan(raw, reference=previous["sessions"], strategy=strategy)
 
 
 def config(*, include_examples: bool = True) -> dict:
@@ -34,7 +34,7 @@ def config(*, include_examples: bool = True) -> dict:
     return result
 
 
-def plan(raw: dict, reference: list[dict] | None = None) -> dict:
+def plan(raw: dict, reference: list[dict] | None = None, *, strategy="legacy") -> dict:
     """Plan a selection. Supply prior sessions to minimize changes after a disruption."""
     start = dt(raw["start"])
     if start.weekday() or start.hour or start.minute or start.year >= 9999:
@@ -74,10 +74,10 @@ def plan(raw: dict, reference: list[dict] | None = None) -> dict:
             raise ValueError("过去的训练不能继续锁定，请记录执行状态。")
         if not any(all(s[k] == lock[k] for k in ("start", "combo")) for s in reference or []):
             raise ValueError("只能锁定上一份计划中的训练。")
-    result = make_plan(data, "stable" if reference is not None else "cp", reference)
+    result = make_plan(data, "stable" if reference is not None else "cp", reference, strategy=strategy)
     if result["metrics"] is None:
         if result["status"] == "INPUT_CONFLICT":
-            raise ScheduleConflict("固定或锁定训练冲突，请核对时段、事务、恢复间隔和训练上限。"
+            raise ScheduleConflict("固定或锁定训练冲突，请核对含往返路程的可用时间、日程、恢复间隔和训练上限。"
                              + " / ".join(result["validation"]))
         raise ValueError("未找到可用计划，请缩小候选范围或调整限制后重试。")
     result["progress"] = progress_summary(result, records, result["plan"])

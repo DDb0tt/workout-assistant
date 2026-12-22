@@ -12,9 +12,11 @@ import algorithm
 from algorithm.service import ScheduleConflict
 from .schemas import ApiError, PlannerConfig, PlanRequest, PlanResult, ReplanRequest
 
+WEB_STRATEGY = "weighted"
+
 app = FastAPI(
     title="健身训练排程",
-    version="1.0.0",
+    version="1.1.0",
     description="先获取动作目录与默认设置，再制定计划。日程改变后，提交新输入与上一份计划进行重排。",
 )
 app.add_middleware(
@@ -36,7 +38,9 @@ def examples():
         initial = read("examples/selected.json")
         previous = read("results/selected.json")
         changed = dict(input=read("examples/conflict.json"), previous={
-            "sessions": previous["sessions"],
+            # The archived sample predates the combined lower-body category.
+            "sessions": [dict(start=s["start"], combo="臀腿" if s["combo"] in ("腿", "臀") else s["combo"])
+                         for s in previous["sessions"]],
             "selection": {k: previous["selection"][k] for k in ("selected", "recommendation_seed")},
         })
     except (OSError, ValueError, KeyError, TypeError):
@@ -90,7 +94,7 @@ def config():
 def create_plan(payload: Annotated[PlanRequest, Body(openapi_examples={
     "sample": {"summary": "每周三天，六个自选动作", "value": INITIAL}
 } if INITIAL else None)]):
-    return algorithm.plan(payload.model_dump(exclude_none=True))
+    return algorithm.plan(payload.model_dump(exclude_none=True), strategy=WEB_STRATEGY)
 
 
 @app.post("/api/replan", summary="日程变化后重新排程", response_model=PlanResult, responses=ERRORS)
@@ -98,4 +102,4 @@ def reschedule(payload: Annotated[ReplanRequest, Body(openapi_examples={
     "meeting": {"summary": "周一临时开会，周六增加备选时段", "value": CHANGED}
 } if CHANGED else None)]):
     return algorithm.replan(payload.input.model_dump(exclude_none=True),
-                            payload.previous.model_dump(exclude_none=True))
+                            payload.previous.model_dump(exclude_none=True), strategy=WEB_STRATEGY)

@@ -2,13 +2,12 @@
   "body_part_options": [
     "胸",
     "背",
-    "腿",
+    "臀腿",
     "肩",
     "腹",
-    "臀",
     "臂（二头）",
     "臂（三头）",
-    "全身"
+    "有氧"
   ],
   "items": [
     {
@@ -20,12 +19,6 @@
         "臂（三头）"
       ],
       "primary_body_part": "胸",
-      "constraint_groups": [
-        "chest",
-        "core",
-        "shoulders",
-        "triceps"
-      ],
       "aliases": [
         "标准俯卧撑",
         "墙壁俯卧撑",
@@ -42,11 +35,6 @@
         "臂（三头）"
       ],
       "primary_body_part": "胸",
-      "constraint_groups": [
-        "chest",
-        "shoulders",
-        "triceps"
-      ],
       "aliases": [
         "杠铃平板卧推",
         "哑铃平板卧推",
@@ -61,11 +49,6 @@
         "臂（三头）"
       ],
       "primary_body_part": "胸",
-      "constraint_groups": [
-        "chest",
-        "shoulders",
-        "triceps"
-      ],
       "aliases": [
         "上斜杠铃卧推",
         "上斜哑铃卧推"
@@ -79,11 +62,6 @@
         "臂（三头）"
       ],
       "primary_body_part": "胸",
-      "constraint_groups": [
-        "chest",
-        "shoulders",
-        "triceps"
-      ],
       "aliases": [
         "器械坐姿推胸",
         "坐姿绳索推胸"
@@ -96,10 +74,6 @@
         "胸"
       ],
       "primary_body_part": "胸",
-      "constraint_groups": [
-        "chest",
-        "shoulders"
-      ],
       "aliases": [
         "绳索夹胸",
         "仰卧哑铃飞鸟"
@@ -113,10 +87,6 @@
         "臂（二头）"
       ],
       "primary_body_part": "背",
-      "constraint_groups": [
-        "back",
-        "biceps"
-      ],
       "aliases": [
         "正握引体向上",
         "反握引体向上",
@@ -131,10 +101,6 @@
         "臂（二头）"
       ],
       "primary_body_part": "背",
-      "constraint_groups": [
-        "back",
-        "biceps"
-      ],
       "aliases": []
     },
     {
@@ -145,10 +111,6 @@
         "臂（二头）"
       ],
       "primary_body_part": "背",
-      "constraint_groups": [
-        "back",
-        "biceps"
-      ],
       "aliases": []
     },
     {
@@ -160,11 +122,6 @@
         "臂（二头）"
       ],
       "primary_body_part": "背",
-      "constraint_groups": [
-        "back",
-        "biceps",
-        "core"
-      ],
       "aliases": []
     },
     {
@@ -176,11 +133,6 @@
         "臂（二头）"
       ],
       "primary_body_part": "背",
-      "constraint_groups": [
-        "back",
-        "biceps",
-        "core"
-      ],
       "aliases": []
     },
     {
@@ -191,10 +143,6 @@
         "臂（二头）"
       ],
       "primary_body_part": "背",
-      "constraint_groups": [
-        "back",
-        "biceps"
-      ],
       "aliases": [
         "器械高位划船"
       ]
@@ -207,26 +155,16 @@
         "臂（二头）"
       ],
       "primary_body_part": "背",
-      "constraint_groups": [
-        "back",
-        "biceps"
-      ],
       "aliases": []
     },
     {
       "name": "杠铃深蹲",
       "english": "Barbell squat",
       "areas": [
-        "腿",
-        "腹",
-        "臀"
+        "臀腿",
+        "腹"
       ],
-      "primary_body_part": "腿",
-      "constraint_groups": [
-        "core",
-        "glutes",
-        "legs"
-      ],
+      "primary_body_part": "臀腿",
       "aliases": [
         "杠铃背蹲"
       ]
@@ -235,28 +173,19 @@
       "name": "哑铃前蹲",
       "english": "Dumbbell front squat",
       "areas": [
-        "腿",
-        "腹",
-        "臀"
+        "臀腿",
+        "腹"
       ],
-      "primary_body_part": "腿",
-      "constraint_groups": [
-        "core",
-        "glutes",
-        "legs"
-      ],
+      "primary_body_part": "臀腿",
       "aliases": []
     },
     {
       "name": "坐姿腿屈伸",
       "english": "Seated leg extension",
       "areas": [
-        "腿"
+        "臀腿"
       ],
-      "primary_body_part": "腿",
-      "constraint_groups": [
-        "legs"
-      ],
+      "primary_body_part": "臀腿",
       "aliases": [
         "器械坐姿腿屈伸"
       ]
@@ -266,18 +195,10 @@
       "english": "Deadlift",
       "areas": [
         "背",
-        "腿",
-        "腹",
-        "臀"
+        "臀腿",
+        "腹"
       ],
-      "primary_body_part": "腿",
-      "constraint_groups": [
-        "back",
-        "core",
-        "forearms",
-        "glutes",
-        "legs"
-      ],
+      "primary_body_part": "臀腿",
       "aliases": [
         "杠铃传统硬拉",
         "壶铃硬拉"
@@ -287,12 +208,9 @@
       "name": "提踵",
       "english": "Calf raise",
       "areas": [
-        "腿"
+        "臀腿"
       ],
-      "primary_body_part": "腿",
-      "constraint_groups": [
-        "legs"
-      ],
+      "primary_body_part": "臀腿",
       "aliases": [
         "器械提踵",
         "扶墙站姿提踵",
@@ -303,14 +221,9 @@
       "name": "腿举",
       "english": "Leg press",
       "areas": [
-        "腿",
-        "臀"
+        "臀腿"
       ],
-      "primary_body_part": "腿",
-      "constraint_groups": [
-        "glutes",
-        "legs"
-      ],
+      "primary_body_part": "臀腿",
       "aliases": [
         "器械双腿蹬伸"
       ]
@@ -319,12 +232,9 @@
       "name": "腿弯举",
       "english": "Leg curl",
       "areas": [
-        "腿"
+        "臀腿"
       ],
-      "primary_body_part": "腿",
-      "constraint_groups": [
-        "legs"
-      ],
+      "primary_body_part": "臀腿",
       "aliases": [
         "坐姿器械腿弯举",
         "俯卧器械腿弯举",
@@ -335,16 +245,10 @@
       "name": "罗马尼亚硬拉",
       "english": "Romanian deadlift",
       "areas": [
-        "腿",
-        "腹",
-        "臀"
+        "臀腿",
+        "腹"
       ],
-      "primary_body_part": "腿",
-      "constraint_groups": [
-        "core",
-        "glutes",
-        "legs"
-      ],
+      "primary_body_part": "臀腿",
       "aliases": [
         "杠铃罗马尼亚硬拉",
         "哑铃罗马尼亚硬拉"
@@ -354,30 +258,19 @@
       "name": "保加利亚分腿蹲",
       "english": "Bulgarian split squat",
       "areas": [
-        "腿",
-        "臀"
+        "臀腿"
       ],
-      "primary_body_part": "腿",
-      "constraint_groups": [
-        "glutes",
-        "legs"
-      ],
+      "primary_body_part": "臀腿",
       "aliases": []
     },
     {
       "name": "弓步蹲",
       "english": "Lunge",
       "areas": [
-        "腿",
-        "腹",
-        "臀"
+        "臀腿",
+        "腹"
       ],
-      "primary_body_part": "腿",
-      "constraint_groups": [
-        "core",
-        "glutes",
-        "legs"
-      ],
+      "primary_body_part": "臀腿",
       "aliases": [
         "前弓步",
         "侧弓步"
@@ -387,14 +280,9 @@
       "name": "登阶训练",
       "english": "Step-up",
       "areas": [
-        "腿",
-        "臀"
+        "臀腿"
       ],
-      "primary_body_part": "腿",
-      "constraint_groups": [
-        "glutes",
-        "legs"
-      ],
+      "primary_body_part": "臀腿",
       "aliases": [
         "低台阶踏上踏下"
       ]
@@ -406,9 +294,6 @@
         "肩"
       ],
       "primary_body_part": "肩",
-      "constraint_groups": [
-        "shoulders"
-      ],
       "aliases": [
         "哑铃侧平举",
         "单臂绳索侧平举"
@@ -422,10 +307,6 @@
         "臂（三头）"
       ],
       "primary_body_part": "肩",
-      "constraint_groups": [
-        "shoulders",
-        "triceps"
-      ],
       "aliases": [
         "坐姿哑铃肩推",
         "器械窄握肩推",
@@ -440,10 +321,6 @@
         "肩"
       ],
       "primary_body_part": "肩",
-      "constraint_groups": [
-        "back",
-        "shoulders"
-      ],
       "aliases": []
     },
     {
@@ -454,10 +331,6 @@
         "肩"
       ],
       "primary_body_part": "肩",
-      "constraint_groups": [
-        "back",
-        "shoulders"
-      ],
       "aliases": [
         "斜板俯卧反向飞鸟"
       ]
@@ -469,9 +342,6 @@
         "肩"
       ],
       "primary_body_part": "肩",
-      "constraint_groups": [
-        "shoulders"
-      ],
       "aliases": [
         "哑铃前平举"
       ]
@@ -485,11 +355,6 @@
         "臂（三头）"
       ],
       "primary_body_part": "肩",
-      "constraint_groups": [
-        "core",
-        "shoulders",
-        "triceps"
-      ],
       "aliases": [
         "杠铃严格过顶推举",
         "站姿肩上推举"
@@ -503,10 +368,6 @@
         "腹"
       ],
       "primary_body_part": "腹",
-      "constraint_groups": [
-        "core",
-        "shoulders"
-      ],
       "aliases": [
         "前臂平板支撑",
         "直臂平板支撑",
@@ -520,9 +381,6 @@
         "腹"
       ],
       "primary_body_part": "腹",
-      "constraint_groups": [
-        "core"
-      ],
       "aliases": [
         "器械坐姿卷腹",
         "健身球卷腹",
@@ -536,9 +394,6 @@
         "腹"
       ],
       "primary_body_part": "腹",
-      "constraint_groups": [
-        "core"
-      ],
       "aliases": []
     },
     {
@@ -548,23 +403,15 @@
         "腹"
       ],
       "primary_body_part": "腹",
-      "constraint_groups": [
-        "core",
-        "forearms",
-        "shoulders"
-      ],
       "aliases": []
     },
     {
       "name": "臀推",
       "english": "Hip thrust",
       "areas": [
-        "臀"
+        "臀腿"
       ],
-      "primary_body_part": "臀",
-      "constraint_groups": [
-        "glutes"
-      ],
+      "primary_body_part": "臀腿",
       "aliases": [
         "杠铃臀推",
         "自重臀推",
@@ -577,13 +424,9 @@
       "english": "Glute bridge",
       "areas": [
         "腹",
-        "臀"
+        "臀腿"
       ],
-      "primary_body_part": "臀",
-      "constraint_groups": [
-        "core",
-        "glutes"
-      ],
+      "primary_body_part": "臀腿",
       "aliases": [
         "自重臀桥"
       ]
@@ -592,12 +435,9 @@
       "name": "绳索臀部后踢",
       "english": "Cable glute kickback",
       "areas": [
-        "臀"
+        "臀腿"
       ],
-      "primary_body_part": "臀",
-      "constraint_groups": [
-        "glutes"
-      ],
+      "primary_body_part": "臀腿",
       "aliases": []
     },
     {
@@ -607,9 +447,6 @@
         "臂（二头）"
       ],
       "primary_body_part": "臂（二头）",
-      "constraint_groups": [
-        "biceps"
-      ],
       "aliases": [
         "坐姿哑铃弯举",
         "集中弯举",
@@ -623,10 +460,6 @@
         "臂（二头）"
       ],
       "primary_body_part": "臂（二头）",
-      "constraint_groups": [
-        "biceps",
-        "forearms"
-      ],
       "aliases": []
     },
     {
@@ -636,9 +469,6 @@
         "臂（三头）"
       ],
       "primary_body_part": "臂（三头）",
-      "constraint_groups": [
-        "triceps"
-      ],
       "aliases": [
         "绳索三头下压"
       ]
@@ -650,9 +480,6 @@
         "臂（三头）"
       ],
       "primary_body_part": "臂（三头）",
-      "constraint_groups": [
-        "triceps"
-      ],
       "aliases": [
         "哑铃三头后伸"
       ]
@@ -664,9 +491,6 @@
         "臂（三头）"
       ],
       "primary_body_part": "臂（三头）",
-      "constraint_groups": [
-        "triceps"
-      ],
       "aliases": []
     },
     {
@@ -676,9 +500,6 @@
         "臂（三头）"
       ],
       "primary_body_part": "臂（三头）",
-      "constraint_groups": [
-        "triceps"
-      ],
       "aliases": [
         "仰卧杠铃臂屈伸"
       ]
@@ -687,14 +508,10 @@
       "name": "跑步",
       "english": "Running",
       "areas": [
-        "腿",
-        "全身"
+        "臀腿",
+        "有氧"
       ],
-      "primary_body_part": "全身",
-      "constraint_groups": [
-        "full_body",
-        "legs"
-      ],
+      "primary_body_part": "有氧",
       "aliases": [
         "跑步机步行或跑步",
         "间歇跑"
@@ -704,14 +521,10 @@
       "name": "爬楼机",
       "english": "Stair climber",
       "areas": [
-        "腿",
-        "全身"
+        "臀腿",
+        "有氧"
       ],
-      "primary_body_part": "全身",
-      "constraint_groups": [
-        "full_body",
-        "legs"
-      ],
+      "primary_body_part": "有氧",
       "aliases": [
         "登阶机"
       ]

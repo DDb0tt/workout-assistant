@@ -71,3 +71,18 @@
  .advanced-body {padding-inline:14px}
  .goal-line {gap:5px}
 }
+
+.add-custom,.exercise-form>div,.custom-row {display:flex;align-items:center;gap:6px}
+.add-custom {color:var(--accent);padding:7px 12px;border:1px dashed #bca882;border-radius:9px;font-size:14px}
+.exercise-form {padding:14px;border:1px solid #e4ddcf;background:#faf7ef;border-radius:12px;max-width:520px}
+.exercise-form label,.editor .exercise-form label {display:block;margin:0 0 12px;color:#595344;font-size:14px}
+.exercise-form input,.exercise-form select {display:block;width:100%;background:white;border:1px solid #ded9cd;border-radius:8px;margin-top:6px;padding:8px 10px}
+.exercise-form>div {justify-content:end;flex-wrap:wrap;font-size:13px;gap:12px}
+.exercise-form .save-custom {padding:8px 12px;border-radius:8px;background:var(--accent);color:white}
+.exercise-form .remove-custom {margin-right:auto;color:#9c4830}
+.exercise-form [role=alert] {font-size:13px;color:#9c4830;margin-bottom:12px}
+.exercise-grid button,.custom-row {min-width:0;overflow-wrap:anywhere}
+.custom-row {align-items:stretch;gap:0}
+.custom-row button:first-child {flex:1;border-radius:10px 0 0 10px}
+.custom-row button:last-child {padding:0 9px;border-left:0;border-radius:0 10px 10px 0}
+.custom-row button:last-child svg {color:#806944}

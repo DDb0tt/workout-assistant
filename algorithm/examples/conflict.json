@@ -42,6 +42,6 @@
     "max_parts": 2,
     "daily_sessions": 1,
     "goals": {},
-    "recovery_hours_by_group": {}
+    "recovery_days": {}
   }
 }

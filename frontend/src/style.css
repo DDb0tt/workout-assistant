@@ -198,3 +198,65 @@ button.detail:hover {color:var(--accent);background:#f8f4ec}
 @media (prefers-reduced-motion: reduce) {
   *,*::before,*::after {animation:none!important;transition:none!important}
 }
+
+/* The center always shows the workout clock. Short slots keep only the travel bands. */
+.day .entry.training.route {
+  container:trip / size;
+  align-self:stretch;
+  justify-self:stretch;
+  min-height:0;
+  min-width:0;
+  gap:2px;
+  background:linear-gradient(115deg,#806b46,#93794f);
+}
+.route .journey {
+  position:absolute;
+  inset-inline:0;
+  display:grid;
+  place-items:center start;
+  padding-inline:clamp(4px,.9vw,16px);
+  height:clamp(3px,7%,6px);
+  background:#e9d9b9;
+  color:#644e2e;
+  font-size:11px;
+  font-variant-numeric:tabular-nums;
+  line-height:1;
+}
+.route .outbound {top:0}
+.route .inbound {bottom:0}
+.route .journey span {display:none}
+.day .entry.training.route small {
+  display:block;
+  white-space:nowrap;
+  max-width:none;
+  font-size:clamp(10px,11cqw,14px);
+  font-weight:650;
+  line-height:1.1;
+  letter-spacing:0;
+  opacity:1;
+}
+@container trip (min-height:86px) and (min-width:68px) {
+  .route .journey {height:clamp(16px,17cqh,22px);padding-inline:4px;font-size:clamp(10px,12cqw,11px);white-space:nowrap}
+  .route .journey span {display:block}
+}
+@container trip (max-height:64px) {
+  .day .entry.training.route strong {
+    display:block;
+    white-space:nowrap;
+    overflow:hidden;
+    max-width:100%;
+    text-overflow:ellipsis;
+    font-size:11px;
+    line-height:1.05;
+  }
+  .day .entry.training.route strong svg {display:none}
+  .day .entry.training.route small {font-size:10px}
+}
+@container trip (max-width:67px) {
+  .day .entry.training.route strong svg {display:none}
+  .day .entry.training.route strong {font-size:10px;line-height:1.05}
+  .day .entry.training.route small {white-space:normal;max-width:33px;text-align:center;font-size:9px}
+}
+@container trip (max-height:29px) or ((max-width:67px) and (max-height:48px)) {
+  .day .entry.training.route strong {display:none}
+}

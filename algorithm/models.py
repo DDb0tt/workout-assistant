@@ -18,6 +18,6 @@ class ScheduleModel:
 
 @dataclass(frozen=True)
 class Objective:
-    name: Literal["D", "P", "M", "Q", "U", "E", "F", "G", "C", "R", "B"]
+    name: Literal["D", "P", "M", "Q", "U", "E", "F", "G", "C", "R", "B", "coverage", "quality"]
     expression: cp_model.LinearExpr | int
     maximize: bool = False

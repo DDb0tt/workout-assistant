@@ -1,5 +1,6 @@
 """Compile selected exercises and editable scheduling estimates into fixed modules."""
-from datetime import datetime, timedelta
+from datetime import date, datetime, timedelta
+from unicodedata import normalize
 from itertools import combinations
 from .frequency import frequency_reference
 from .rhythm import prior_days
@@ -12,22 +13,26 @@ HERE = Path(__file__).resolve().parent / "data"
 CATALOG = HERE / "catalog.json"
 BICEPS, TRICEPS = "臂（二头）", "臂（三头）"
 PRIMARY_GROUP = {
-    "腿": "legs", "臀": "glutes", "胸": "chest", "背": "back", "肩": "shoulders",
-    "腹": "core", BICEPS: "biceps", TRICEPS: "triceps", "全身": "full_body",
+    "臀腿": "lower_body", "胸": "chest", "背": "back", "肩": "shoulders",
+    "腹": "core", BICEPS: "biceps", TRICEPS: "triceps", "有氧": "cardio",
 }
 PAIR_POINTS = {
     frozenset(pair): score
     for score, pairs in [
-        (3, [("胸", TRICEPS), ("背", BICEPS), ("腿", "臀")]),
+        (3, [("胸", TRICEPS), ("背", BICEPS)]),
         (1, [("胸", "肩"), ("肩", TRICEPS), ("肩", BICEPS), (BICEPS, TRICEPS)]),
     ]
     for pair in pairs
 }
 
 
+def solo_points(parts):
+    return -2 if len(parts) == 1 and next(iter(parts)) in {"肩", "腹", BICEPS, TRICEPS} else 0
+
+
 def allowed(parts, overrides=None):
     for pair in combinations(parts, 2):
-        default = "腹" in pair or "全身" in pair or frozenset(pair) in PAIR_POINTS
+        default = "腹" in pair or "有氧" in pair or frozenset(pair) in PAIR_POINTS
         if not (overrides or {}).get("|".join(sorted(pair)), default):
             return False
     return True
@@ -55,15 +60,52 @@ def estimate(value, name):
     return max(10, (integer(value, name, 1) + 5) // 10 * 10)
 
 
-def recovery_after(names, items, recovery):
-    """Cap indirect participation at the originating exercise's primary interval."""
-    result = {}
-    for name in names:
-        item = items[name]
-        primary = recovery[PRIMARY_GROUP[item["primary_body_part"]]]
-        for muscle in item["constraint_groups"]:
-            result[muscle] = max(result.get(muscle, 0), min(primary, recovery[muscle]))
-    return result
+def rest_matrix(defaults, settings):
+    """Rows are earlier parts, columns are later parts. Only the diagonal forbids repeats on the same day."""
+    def merged(field):
+        values = settings.get(field, {})
+        if not isinstance(values, dict) or values.keys() - defaults[field].keys():
+            raise ValueError(f"请检查 {field} 的部位名称")
+        return {k: integer(v, k) for k, v in (defaults[field] | values).items()}
+
+    matrix = {p: {p: days} for p, days in merged("recovery_days").items()}
+    for pair, days in merged("linked_days").items():
+        a, b = pair.split("|")
+        matrix[a][b] = days
+    return matrix
+
+
+def catalog_items(catalog, custom):
+    def canonical(name):
+        return "".join(normalize("NFKC", name).lower().split())
+
+    items = {x["name"]: x for x in catalog["items"]}
+    reserved = {canonical(n) for x in items.values() for n in [x["name"], x["english"], *x["aliases"]]}
+    if not isinstance(custom, list):
+        raise ValueError("自定义动作须为列表")
+    for entry in custom:
+        if not isinstance(entry, dict) or entry.get("part") not in catalog["body_part_options"]:
+            raise ValueError("请为自定义动作选择有效部位")
+        name = entry.get("name")
+        if not isinstance(name, str) or not name.strip() or name != name.strip():
+            raise ValueError("请填写动作名称并去掉首尾空格")
+        if canonical(name) in reserved:
+            raise ValueError(f"动作名称已存在：{name}")
+        reserved.add(canonical(name))
+        items[name] = dict(name=name, primary_body_part=entry["part"])
+    return items
+
+
+def previous_dates(raw):
+    days = {}
+    for part, value in raw.get("prior_part_dates", {}).items():
+        if part not in PRIMARY_GROUP or not isinstance(value, str):
+            raise ValueError("请检查历史部位与日期")
+        day = date.fromisoformat(value)
+        if day.isoformat() != value or value >= raw["start"][:10]:
+            raise ValueError("部位训练日期必须早于规划首周")
+        days[part] = day
+    return days
 
 
 def recommend(groups, parts, items, seed):
@@ -73,14 +115,14 @@ def recommend(groups, parts, items, seed):
     for part in parts:
         selected = groups.get(part, [])
         if len(selected) == 1:
-            preferred = rules["same"][selected[0]]
+            preferred = rules["same"].get(selected[0], [])
         elif not selected and part in rules["opposite"] and groups.keys() & rules["opposite"].keys():
             preferred = rules["opposite"][part]
         else:
             continue
         pool = [name for name, item in items.items()
                 if item["primary_body_part"] == part and name not in selected]
-        count = min(len(preferred), len(pool))
+        count = min(len(preferred) or 1, len(pool))
         rng = Random(f"{seed}:{part}")
         offers[part] = []
         for _ in range(count):
@@ -100,20 +142,22 @@ def group_names(names, items):
     return groups
 
 
-def post_plan_offers(selection):
-    items = {x["name"]: x for x in json.loads(CATALOG.read_text(encoding="utf-8"))["items"]}
+def post_plan_offers(selection, exercise_parts=None):
+    if exercise_parts is None:
+        exercise_parts = {x["name"]: x["primary_body_part"]
+                          for x in json.loads(CATALOG.read_text(encoding="utf-8"))["items"]}
+    items = {name: {"primary_body_part": part} for name, part in exercise_parts.items()}
     return recommend(group_names(selection["selected"], items), PRIMARY_GROUP, items,
                      selection["recommendation_seed"])
 
 
-def module(parts, names, items, duration, intervals, fixed=False):
+def module(parts, names, items, duration, fixed=False):
     return dict(label="＋".join(parts), duration=duration, fixed=fixed,
-                contributions=dict.fromkeys(parts, 1), recovery_groups=sorted(intervals),
-                recovery_after_minutes=intervals,
+                contributions=dict.fromkeys(parts, 1),
                 exercises=[dict(name=a, part=items[a]["primary_body_part"]) for a in names])
 
 
-def fixed_sessions(raw, items, modules, recovery):
+def fixed_sessions(raw, items, modules):
     """Expand weekly rules only at their explicit start times."""
     instances = []
     origin = datetime.fromisoformat(raw["start"])
@@ -132,7 +176,7 @@ def fixed_sessions(raw, items, modules, recovery):
         combo = f"固定{day}@{start:%H:%M}｜" + "＋".join(groups)
         if combo in modules:
             raise ValueError("固定训练时间重复")
-        modules[combo] = module(groups, names, items, duration, recovery_after(names, items, recovery), True)
+        modules[combo] = module(groups, names, items, duration, fixed=True)
         for w in range(raw.get("weeks", 1)):
             t = origin + timedelta(weeks=w, days=day-1, hours=start.hour, minutes=start.minute)
             instances.append(dict(combo=combo, start=t.isoformat(timespec="minutes")))
@@ -141,10 +185,10 @@ def fixed_sessions(raw, items, modules, recovery):
 
 def compile_selection(raw, exported=None):
     catalog = json.loads(CATALOG.read_text(encoding="utf-8"))
-    items = {x["name"]: x for x in catalog["items"]}
+    items = catalog_items(catalog, raw.get("custom_exercises", []))
     defaults = json.loads((HERE / "defaults.json").read_text(encoding="utf-8"))
     settings = raw.get("settings", {})
-    unknown = set(settings) - set(defaults) - {"goals", "recovery_hours", "pairs"}
+    unknown = set(settings) - set(defaults) - {"goals", "pairs"}
     if unknown:
         raise ValueError(f"未知设置 {sorted(unknown)}")
     pairs = settings.get("pairs", {})
@@ -162,13 +206,7 @@ def compile_selection(raw, exported=None):
     if times.keys() != PRIMARY_GROUP.keys():
         raise ValueError("训练时长包含未知部位")
     times = {p: estimate(t, p) for p, t in times.items()}
-    hours = defaults["recovery_hours_by_group"]
-    if "recovery_hours" in settings:
-        hours = dict.fromkeys(hours, integer(settings["recovery_hours"], "recovery_hours"))
-    hours = hours | settings.get("recovery_hours_by_group", {})
-    if hours.keys() != defaults["recovery_hours_by_group"].keys():
-        raise ValueError("恢复设置包含未知肌群")
-    recovery = {m: 60 * integer(t, m) for m, t in hours.items()}
+    recovery = rest_matrix(defaults, settings)
     selected = ([x["name"] for x in exported["selected_items"]] if exported is not None
                 else raw.get("selected", []))
     groups = group_names(selected, items)
@@ -181,15 +219,9 @@ def compile_selection(raw, exported=None):
             duration = warmup + sum(times[p] for p in combo)
             if not allowed(combo, pairs) or duration > cfg["max_session_minutes"]:
                 continue
-            muscles = {PRIMARY_GROUP[p] for p in combo}
-            if "胸" in combo:
-                muscles.add("triceps")
-            if "背" in combo:
-                muscles.add("biceps")
-            intervals = {m: recovery[m] for m in sorted(muscles)}
             names = [a for p in combo for a in groups[p]]
-            modules["＋".join(combo)] = module(combo, names, items, duration, intervals)
-    fixed = fixed_sessions(raw, items, modules, recovery)
+            modules["＋".join(combo)] = module(combo, names, items, duration)
+    fixed = fixed_sessions(raw, items, modules)
     fixed_parts = {p for mod in modules.values() if mod["fixed"] for p in mod["contributions"]}
     capacity = cfg["weekly_days"] * cfg["daily_sessions"]
     overrides = cfg.get("goals", {})
@@ -221,8 +253,10 @@ def compile_selection(raw, exported=None):
                 locked=raw.get("locked", []), fixed=fixed, pairs=pairs, modules=modules, goals=goals,
                 weekly_days=cfg["weekly_days"], daily_sessions=cfg["daily_sessions"],
                 max_session_minutes=cfg["max_session_minutes"], frequency=freq,
-                recovery_minutes=recovery, catalog_limits=dict(max_parts=cfg["max_parts"],
-                    warmup_minutes=warmup, reserve_step_minutes=10, part_minutes=times))
+                rest_days=recovery, prior_part_dates=previous_dates(raw),
+                catalog_limits=dict(max_parts=cfg["max_parts"],
+                    warmup_minutes=warmup, reserve_step_minutes=10, part_minutes=times,
+                    travel_minutes=integer(cfg["travel_minutes"], "往返路程")))
     for rec in data["history"] + data["locked"]:
         if rec["combo"] not in modules:
             raise ValueError(f"历史或锁定组合与本次选择不兼容 {rec['combo']}")

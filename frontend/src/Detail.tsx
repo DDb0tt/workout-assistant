@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from 'react'
 import { Check, Clock3, Lock, LockOpen, Plus, RotateCw, X } from 'lucide-react'
 import { key, minute, type WeekPlan, type Card, type Outcome } from './planner'
 import { weekdays } from './calendar'
-import { items, type Profile } from './profile'
+import { allItems, type Profile } from './profile'
 import './workout.css'
 
 type Props={
@@ -21,6 +21,7 @@ export function Detail({card,week,profile,close,add,save,replan,editFixed}:Props
     const timer=setInterval(()=>setNow(minute(new Date())),10000)
     return ()=>{clearInterval(timer);d.close()}
   },[])
+  const items=allItems(profile.custom_exercises)
   const w=card.workout, id=key(w)
   const locked=week.locked.includes(id)
   const mark=week.marks[id]
@@ -41,7 +42,9 @@ export function Detail({card,week,profile,close,add,save,replan,editFixed}:Props
     <header><h2>训练详情</h2><button className="icon-btn" aria-label="关闭训练详情" onClick={close}><X size={20}/></button></header>
     <section className="work-banner">
       <h2>{card.title}</h2>
-      <p><Clock3 size={15}/>{w.start.slice(5,10)} {weekdays[card.day]}　{card.start}–{card.end}</p>
+      <p><Clock3 size={15}/>{w.start.slice(5,10)} {weekdays[card.day]}　训练 {card.start}–{card.end}</p>
+      {(card.depart && card.depart!==card.start || card.returnAt && card.returnAt!==card.end) &&
+        <p>{card.depart} 出发　·　{card.returnAt} 返回</p>}
     </section>
     {shown.map(part=>{
       const extra=!parts.includes(part)
@@ -65,9 +68,9 @@ export function Detail({card,week,profile,close,add,save,replan,editFixed}:Props
     </div>}
     <div className="training-actions">
       {w.fixed?<button onClick={editFixed}><Lock size={15}/>编辑固定训练</button>:
-        w.start>=now && <button onClick={()=>save({...week,locked:locked?week.locked.filter(k=>k!==id):[...week.locked,id]})}>
+        (w.occupied_start??w.start)>=now && <button onClick={()=>save({...week,locked:locked?week.locked.filter(k=>k!==id):[...week.locked,id]})}>
           {locked?<LockOpen size={16}/>:<Lock size={16}/>}{locked?'解锁训练':'锁定训练'}</button>}
-      {w.end<=now?<div className="mark-options">
+      {(w.training_end??w.end)<=now?<div className="mark-options">
         <button aria-pressed={mark==='completed'} onClick={()=>setMark('completed')}><Check size={17}/>已完成</button>
         <button aria-pressed={mark==='missed'} onClick={()=>setMark('missed')}><X size={16}/>漏练</button>
       </div>:w.start<now && <p>训练进行中，结束后可记录。</p>}
