@@ -16,7 +16,7 @@ def schedule(weeks=2, available=(0, 4, 5, 6)):
              for w in range(weeks) for d in available]
     return dict(start="2026-12-21T00:00", weeks=weeks,
                 selected=["平板卧推", "引体向上", "杠铃深蹲"],
-                windows=[dict(start=d+"T18:00", end=d+"T19:00") for d in dates])
+                windows=[dict(start=d+"T18:00", end=d+"T19:10") for d in dates])
 
 
 def days(result):
@@ -25,7 +25,11 @@ def days(result):
 
 def check(result):
     assert result["status"] == "OPTIMAL" and not result["validation"]
-    assert all(o["value"] == result["metrics"][o["objective"]] for o in result["layers"])
+    if result.get("strategy") == "weighted":
+        assert result["scoring"]["components"]["C"] == 2*result["metrics"]["C"]
+        assert sum(result["scoring"]["components"].values()) == pytest.approx(result["scoring"]["quality"])
+    else:
+        assert all(o["value"] == result["metrics"][o["objective"]] for o in result["layers"])
 
 
 def test_all_sixteen_patterns_and_solver_agree_across_new_year():
@@ -41,7 +45,7 @@ def test_all_sixteen_patterns_and_solver_agree_across_new_year():
                          sum(i+1 in week for week in (a, b) for i in week),
                          len(set(a) ^ set(b)))
         assert (actual["G"], actual["C"], actual["R"]) == scores[dates]
-    result = plan(raw)
+    result = plan(raw, strategy="legacy")
     check(result)
     assert days(result) == [0, 4, 6, 7, 11, 13]
     assert scores[tuple(days(result))] == min(scores.values()) == (84, 0, 0)
@@ -55,7 +59,7 @@ def test_temporary_event_only_displaces_one_session():
     check(changed)
     assert days(changed) == [0, 5, 6, 7, 11, 13]
     assert changed["metrics"]["M"] == 2
-    assert (changed["metrics"]["C"], changed["metrics"]["R"]) == (1, 2)
+    assert (changed["metrics"]["C"], changed["metrics"]["R"]) == (2, 2)
     assert changed["sessions"][-1] == first["sessions"][-1]
 
 
@@ -72,10 +76,10 @@ def test_prior_sunday_and_midweek_start():
     assert partial["metrics"]["G"] == 58
 
 
-def test_rhythm_does_not_override_preference_or_recovery():
+def test_legacy_preference_and_weighted_recovery():
     raw = schedule(1)
     raw["windows"][-1]["penalty"] = 1
-    result = plan(raw)
+    result = plan(raw, strategy="legacy")
     check(result)
     assert days(result) == [0, 4, 5] and result["metrics"]["P"] == 0
     legs = plan(dict(schedule(), selected=["杠铃深蹲"]))
@@ -99,7 +103,7 @@ def test_invalid_prior_date(prior):
 
 
 def test_eight_week_repeating_calendar():
-    result = plan(schedule(8))
+    result = plan(schedule(8), strategy="legacy")
     check(result)
     assert days(result) == [7*w+d for w in range(8) for d in (0, 4, 6)]
     assert result["metrics"]["G"] == 8*42

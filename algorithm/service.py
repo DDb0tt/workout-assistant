@@ -5,6 +5,7 @@ import json
 from .catalog import CATALOG, HERE, PRIMARY_GROUP, compile_selection
 from .domain import dt
 from .planning import make_plan
+from .solver import DEFAULT_STRATEGY
 from .progress import execution_records, progress_summary, summarize_weeks
 
 
@@ -12,7 +13,7 @@ class ScheduleConflict(ValueError):
     """Mandatory sessions cannot coexist with the supplied constraints."""
 
 
-def replan(raw: dict, previous: dict, *, strategy="legacy") -> dict:
+def replan(raw: dict, previous: dict, *, strategy=DEFAULT_STRATEGY) -> dict:
     """Keep post-plan recommendations stable after a calendar change."""
     selection = previous["selection"]
     if set(selection["selected"]) != set(raw.get("selected", [])):
@@ -34,7 +35,7 @@ def config(*, include_examples: bool = True) -> dict:
     return result
 
 
-def plan(raw: dict, reference: list[dict] | None = None, *, strategy="legacy") -> dict:
+def plan(raw: dict, reference: list[dict] | None = None, *, strategy=DEFAULT_STRATEGY) -> dict:
     """Plan a selection. Supply prior sessions to minimize changes after a disruption."""
     start = dt(raw["start"])
     if start.weekday() or start.hour or start.minute or start.year >= 9999:

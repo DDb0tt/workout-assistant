@@ -17,8 +17,10 @@ def test_only_disrupted_session_moves_to_backup():
     original = plan(example("selected.json"))
     updated = replan(example("conflict.json"), original)
     assert updated["validation"] == []
-    assert [o["objective"] for o in updated["layers"]] == ["D", "U", "E", "F", "P", "M", "G", "C", "R", "Q", "B"]
-    assert all(o["value"] == updated["metrics"][o["objective"]] for o in updated["layers"])
+    for result in (original, updated):
+        assert result["strategy"] == "weighted"
+        assert [o["objective"] for o in result["layers"]] == ["coverage", "quality"]
+        assert sum(result["scoring"]["components"].values()) == pytest.approx(result["scoring"]["quality"])
     assert updated["metrics"]["D"] == 0
     assert updated["metrics"]["M"] == 2
     assert updated["metrics"]["P"] == 1

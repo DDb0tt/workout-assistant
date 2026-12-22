@@ -3,41 +3,41 @@
   "status": "OPTIMAL",
   "sessions": [
     {
-      "combo": "腿",
-      "start": "2026-12-23T18:30",
-      "training_end": "2026-12-23T19:20",
-      "occupied_start": "2026-12-23T18:30",
-      "end": "2026-12-23T19:20"
+      "combo": "臀腿",
+      "start": "2026-12-23T18:10",
+      "training_end": "2026-12-23T19:00",
+      "occupied_start": "2026-12-23T18:00",
+      "end": "2026-12-23T19:10"
     },
     {
       "combo": "背",
-      "start": "2026-12-25T18:00",
-      "training_end": "2026-12-25T18:50",
+      "start": "2026-12-25T18:10",
+      "training_end": "2026-12-25T19:00",
       "occupied_start": "2026-12-25T18:00",
-      "end": "2026-12-25T18:50"
+      "end": "2026-12-25T19:10"
     },
     {
       "combo": "胸＋臂（三头）",
-      "start": "2026-12-26T15:00",
-      "training_end": "2026-12-26T16:10",
+      "start": "2026-12-26T15:10",
+      "training_end": "2026-12-26T16:20",
       "occupied_start": "2026-12-26T15:00",
-      "end": "2026-12-26T16:10"
+      "end": "2026-12-26T16:30"
     }
   ],
   "metrics": {
     "D": 0,
     "M": 2,
     "P": 1,
-    "T": 170,
+    "T": 230,
     "training_minutes": 170,
     "gaps": {
       "0:胸": 0,
       "0:背": 0,
-      "0:腿": 0,
+      "0:臀腿": 0,
       "0:臂（三头）": 0
     },
     "counts": {
-      "0:腿": 1,
+      "0:臀腿": 1,
       "0:背": 1,
       "0:胸": 1,
       "0:臂（三头）": 1
@@ -45,13 +45,13 @@
     "removed": [
       [
         "胸＋臂（三头）",
-        "2026-12-21T18:00"
+        "2026-12-21T18:10"
       ]
     ],
     "added": [
       [
         "胸＋臂（三头）",
-        "2026-12-26T15:00"
+        "2026-12-26T15:10"
       ]
     ],
     "B": 260,
@@ -61,139 +61,95 @@
     "R": 0,
     "U": 0,
     "E": 0,
-    "F": 0
+    "F": 0,
+    "S0": 0,
+    "S1": 0,
+    "E_minus": 0,
+    "E_plus": 0,
+    "H": 0.0
   },
   "validation": [],
-  "elapsed": 0.155548600000202,
+  "elapsed": 0.027445600000646664,
   "layers": [
     {
-      "objective": "D",
+      "objective": "coverage",
       "status": "OPTIMAL",
-      "wall_seconds": 0.024242200000000002,
+      "wall_seconds": 0.0101775,
       "value": 0,
       "bound": 0.0
     },
     {
-      "objective": "U",
+      "objective": "quality",
       "status": "OPTIMAL",
-      "wall_seconds": 0.0154097,
-      "value": 0,
-      "bound": 0.0
-    },
-    {
-      "objective": "E",
-      "status": "OPTIMAL",
-      "wall_seconds": 0.013004400000000001,
-      "value": 0,
-      "bound": 0.0
-    },
-    {
-      "objective": "F",
-      "status": "OPTIMAL",
-      "wall_seconds": 0.011746600000000001,
-      "value": 0,
-      "bound": 0.0
-    },
-    {
-      "objective": "P",
-      "status": "OPTIMAL",
-      "wall_seconds": 0.009740700000000001,
-      "value": 1,
-      "bound": 1.0
-    },
-    {
-      "objective": "M",
-      "status": "OPTIMAL",
-      "wall_seconds": 0.009622700000000001,
-      "value": 2,
-      "bound": 2.0
-    },
-    {
-      "objective": "G",
-      "status": "OPTIMAL",
-      "wall_seconds": 0.0036966000000000004,
-      "value": 42,
-      "bound": 42.0
-    },
-    {
-      "objective": "C",
-      "status": "OPTIMAL",
-      "wall_seconds": 0.0028894000000000003,
-      "value": 1,
-      "bound": 1.0
-    },
-    {
-      "objective": "R",
-      "status": "OPTIMAL",
-      "wall_seconds": 0.0025368,
-      "value": 0,
-      "bound": 0.0
-    },
-    {
-      "objective": "Q",
-      "status": "OPTIMAL",
-      "wall_seconds": 0.0032366,
-      "value": 3,
-      "bound": 3.0
-    },
-    {
-      "objective": "B",
-      "status": "OPTIMAL",
-      "wall_seconds": 0.0039188,
-      "value": 260,
-      "bound": 260.0
+      "wall_seconds": 0.010912600000000001,
+      "value": 13872000,
+      "bound": 13872000.0
     }
   ],
   "seed": 0,
-  "candidate_count": 30,
-  "candidate_seconds": 0.0012968999999429798,
-  "build_seconds": 0.03951000000006388,
-  "search_seconds": 0.11416319999989355,
+  "candidate_count": 15,
+  "candidate_seconds": 0.0009664999997767154,
+  "build_seconds": 0.0030440999998972984,
+  "search_seconds": 0.023116200000004028,
+  "strategy": "weighted",
+  "scoring": {
+    "coverage": 0.0,
+    "quality": 9.633333333333333,
+    "components": {
+      "U": 0.0,
+      "E_minus": 0.0,
+      "E_plus": 0.0,
+      "H": 0.0,
+      "S0": 0.0,
+      "S1": 0.0,
+      "Q": -3.0,
+      "P": 3.7,
+      "G": 2.3333333333333335,
+      "C": 2.0,
+      "R": 0.0,
+      "B": 2.6,
+      "M": 2.0
+    },
+    "extra_visits": 0,
+    "buffer_misses": 0,
+    "unknown_history": [
+      "胸",
+      "背",
+      "臀腿",
+      "臂（三头）"
+    ]
+  },
   "plan": [
     {
-      "combo": "腿",
-      "start": "2026-12-23T18:30",
-      "training_end": "2026-12-23T19:20",
-      "occupied_start": "2026-12-23T18:30",
-      "end": "2026-12-23T19:20",
-      "label": "腿",
+      "combo": "臀腿",
+      "start": "2026-12-23T18:10",
+      "training_end": "2026-12-23T19:00",
+      "occupied_start": "2026-12-23T18:00",
+      "end": "2026-12-23T19:10",
+      "label": "臀腿",
       "duration": 50,
       "fixed": false,
       "contributions": {
-        "腿": 1
-      },
-      "recovery_groups": [
-        "legs"
-      ],
-      "recovery_after_minutes": {
-        "legs": 2880
+        "臀腿": 1
       },
       "exercises": [
         {
           "name": "杠铃深蹲",
-          "part": "腿"
+          "part": "臀腿"
         }
       ]
     },
     {
       "combo": "背",
-      "start": "2026-12-25T18:00",
-      "training_end": "2026-12-25T18:50",
+      "start": "2026-12-25T18:10",
+      "training_end": "2026-12-25T19:00",
       "occupied_start": "2026-12-25T18:00",
-      "end": "2026-12-25T18:50",
+      "end": "2026-12-25T19:10",
       "label": "背",
       "duration": 50,
       "fixed": false,
       "contributions": {
         "背": 1
-      },
-      "recovery_groups": [
-        "back",
-        "biceps"
-      ],
-      "recovery_after_minutes": {
-        "back": 2880,
-        "biceps": 2880
       },
       "exercises": [
         {
@@ -204,24 +160,16 @@
     },
     {
       "combo": "胸＋臂（三头）",
-      "start": "2026-12-26T15:00",
-      "training_end": "2026-12-26T16:10",
+      "start": "2026-12-26T15:10",
+      "training_end": "2026-12-26T16:20",
       "occupied_start": "2026-12-26T15:00",
-      "end": "2026-12-26T16:10",
+      "end": "2026-12-26T16:30",
       "label": "胸＋臂（三头）",
       "duration": 70,
       "fixed": false,
       "contributions": {
         "胸": 1,
         "臂（三头）": 1
-      },
-      "recovery_groups": [
-        "chest",
-        "triceps"
-      ],
-      "recovery_after_minutes": {
-        "chest": 2880,
-        "triceps": 2880
       },
       "exercises": [
         {
@@ -261,7 +209,7 @@
         "lower": 1,
         "upper": 1
       },
-      "腿": {
+      "臀腿": {
         "target": 1,
         "max": 3,
         "weight": 1,
@@ -295,26 +243,46 @@
       "part_minutes": {
         "胸": 40,
         "背": 40,
-        "腿": 40,
+        "臀腿": 40,
         "肩": 30,
         "腹": 20,
-        "臀": 30,
         "臂（二头）": 20,
         "臂（三头）": 20,
-        "全身": 30
-      }
+        "有氧": 30
+      },
+      "travel_minutes": 20
     },
-    "recovery_minutes": {
-      "legs": 2880,
-      "glutes": 2880,
-      "chest": 2880,
-      "back": 2880,
-      "shoulders": 1440,
-      "core": 1440,
-      "biceps": 2880,
-      "triceps": 2880,
-      "forearms": 1440,
-      "full_body": 1440
+    "rest_days": {
+      "胸": {
+        "胸": 1,
+        "臂（三头）": 0
+      },
+      "背": {
+        "背": 1,
+        "臂（二头）": 0
+      },
+      "臀腿": {
+        "臀腿": 2,
+        "有氧": 2
+      },
+      "肩": {
+        "肩": 1
+      },
+      "腹": {
+        "腹": 1
+      },
+      "臂（二头）": {
+        "臂（二头）": 1,
+        "背": 1
+      },
+      "臂（三头）": {
+        "臂（三头）": 1,
+        "胸": 1
+      },
+      "有氧": {
+        "有氧": 0,
+        "臀腿": 0
+      }
     }
   },
   "selection": {
@@ -329,8 +297,8 @@
     "recommendation_seed": 2055,
     "unscheduled_selected": [],
     "offered": {
-      "腿": [
-        "弓步蹲"
+      "臀腿": [
+        "腿弯举"
       ],
       "背": [
         "坐姿绳索划船",
@@ -353,7 +321,7 @@
     "completed_counts": {
       "胸": 0,
       "背": 0,
-      "腿": 0,
+      "臀腿": 0,
       "臂（三头）": 0
     },
     "uncovered_selected": []
@@ -366,7 +334,7 @@
       "completed_counts": {
         "胸": 0,
         "背": 0,
-        "腿": 0,
+        "臀腿": 0,
         "臂（三头）": 0
       },
       "uncovered_selected": [],
@@ -378,13 +346,13 @@
       "counts": {
         "胸": 1,
         "背": 1,
-        "腿": 1,
+        "臀腿": 1,
         "臂（三头）": 1
       },
       "gaps": {
         "胸": 0,
         "背": 0,
-        "腿": 0,
+        "臀腿": 0,
         "臂（三头）": 0
       },
       "weighted_gap": 0,

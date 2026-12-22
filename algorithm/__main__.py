@@ -5,6 +5,7 @@ from datetime import datetime
 from pathlib import Path
 
 from . import plan, replan
+from .solver import DEFAULT_STRATEGY
 
 
 def read(path):
@@ -16,7 +17,7 @@ def main():
     parser.add_argument("input", type=Path, help="排程输入 JSON")
     parser.add_argument("--reference", type=Path, help="上次生成的完整结果，用于重排")
     parser.add_argument("--output", type=Path, help="保存完整结果 JSON")
-    parser.add_argument("--strategy", choices=["weighted", "legacy"], default="weighted",
+    parser.add_argument("--strategy", choices=["weighted", "legacy"], default=DEFAULT_STRATEGY,
                         help="两阶段综合评分或旧版逐项优化")
     args = parser.parse_args()
     try:
@@ -44,8 +45,13 @@ def main():
     for part, names in result["selection"]["offered"].items():
         print("计划后推荐", part, "、".join(names))
     m = result["metrics"]
-    print(f"覆盖缺口 D={m['D']}  天数缺口 U={m['U']}  频次偏差 E={m['E']}  "
-          f"频次差异 F={m['F']}  偏好惩罚 P={m['P']}  搭配得分 Q={m['Q']}  近期负荷惩罚 B={m['B']}")
+    print(f"覆盖缺口 D={m['D']}  天数缺口 U={m['U']}  偏好惩罚 P={m['P']}  "
+          f"搭配得分 Q={m['Q']}  近期负荷惩罚 B={m['B']}")
+    if "scoring" in result:
+        print(f"频次不足 E−={m['E_minus']}  超额平方和 E+={m['E_plus']}  "
+              f"累计逾期 H={m['H']:.4f}  小部位单练 S0={m['S0']}  可组合单练 S1={m['S1']}")
+    else:
+        print(f"频次偏差 E={m['E']}  频次差异 F={m['F']}")
     scope = "自然日" if "scoring" in result else "周内"
     print(f"间隔偏差 G={m['G']}  {scope}连练 C={m['C']}  跨周日期差异 R={m['R']}")
     if "scoring" in result:

@@ -11,7 +11,7 @@
 
 ## 结果和重排
 
-初排与重排均使用[两阶段排程](../algorithm/README.md)，响应中的 `strategy` 为 `weighted`。原请求格式不变，允许用旧版已保存的场次重排。更新代码后，若服务没有启用自动重载，请重启 FastAPI。
+初排与重排均使用[两阶段排程](../algorithm/docs/数学模型.md)，响应中的 `strategy` 为 `weighted`。不传 `weeks` 时接口默认规划 1 周，网页主动传入 2。原请求格式不变，允许用旧版已保存的场次重排。更新代码后，若服务没有启用自动重载，请重启 FastAPI。
 
 - `scoring.coverage` 为加权覆盖缺口，包含完全漏练的逾期附加成本。`metrics.D` 保留原始加权目标缺口，网页据此提示部分目标未满足。
 - `scoring.quality` 为综合成本，`scoring.components` 提供加权分项。`metrics.H` 记录累计逾期，`S0`、`S1` 分别记录可调整的小部位单练和其中当天存在组合机会的次数。`E_minus`、`E_plus` 记录额外频次缺口与超额次数平方和。
@@ -32,14 +32,14 @@
 $base = 'http://127.0.0.1:8000/api'
 $initial = Get-Content -LiteralPath 'algorithm/examples/selected.json' -Raw -Encoding UTF8
 $first = Invoke-RestMethod -Method Post -Uri "$base/plan" -ContentType 'application/json; charset=utf-8' -Body $initial
-$first.plan | Format-Table start,end,label
+$first.plan | Format-Table occupied_start,start,training_end,end,label
 $changed = Get-Content -LiteralPath 'algorithm/examples/conflict.json' -Raw -Encoding UTF8 | ConvertFrom-Json
 $body = @{input=$changed; previous=$first} | ConvertTo-Json -Depth 30
 $updated = Invoke-RestMethod -Method Post -Uri "$base/replan" -ContentType 'application/json; charset=utf-8' -Body $body
-$updated.plan | Format-Table start,end,label
+$updated.plan | Format-Table occupied_start,start,training_end,end,label
 ~~~
 
-示例用于比较临时会议前后的训练调整。
+本仓库的[初排样例](../algorithm/results/selected.json)和[重排样例](../algorithm/results/conflict.json)中，周一的训练改到周六，周三、周五保持原安排。重排的 `metrics.M` 为 2。
 
 ## 部位搭配覆盖
 

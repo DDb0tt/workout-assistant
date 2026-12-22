@@ -1,4 +1,4 @@
-"""Small calibration checks for the opt-in two-stage planner."""
+"""Small calibration checks for the default two-stage planner."""
 from datetime import date, timedelta
 from math import isclose
 
@@ -71,3 +71,20 @@ def test_alternating_order_preserves_small_age_differences():
     combos = [s["combo"] for s in result["sessions"]]
     assert len(combos) == 4 and combos[:2] == combos[2:] and combos[0] != combos[1]
     assert result["metrics"]["H"] == 0
+
+
+def test_default_replan_uses_friday_backup_to_avoid_weekend_streak():
+    raw = dict(start="2026-12-21T00:00",
+               selected=["杠铃深蹲", "侧平举", "引体向上", "哑铃弯举"],
+               windows=[slot(d, "16:00", "17:40", int(d == 4)) for d in (0, 4, 5, 6)],
+               settings=dict(goals={p: dict(target=1, max=1)
+                                    for p in ("臀腿", "肩", "背", "臂（二头）")}))
+    old = [dict(combo=part, start=slot(d, "16:10", "17:30")["start"])
+           for d, part in [(0, "臀腿"), (5, "肩"), (6, "背＋臂（二头）")]]
+    previous = dict(sessions=old, selection=dict(selected=raw["selected"], recommendation_seed=1))
+    raw["locked"] = [old[0], old[2]]
+    result = replan(raw, previous)
+    assert result["sessions"][1]["start"].startswith("2026-12-25")
+    assert result["metrics"]["M"] == 2 and result["metrics"]["C"] == 0
+    assert result["scoring"]["components"]["P"] == 3.7
+    assert replan(raw, previous, strategy="legacy")["metrics"]["M"] == 0

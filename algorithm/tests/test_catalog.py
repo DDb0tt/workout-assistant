@@ -23,18 +23,18 @@ class CatalogTests(unittest.TestCase):
         catalog = json.loads(CATALOG.read_text(encoding="utf-8"))
         parts = catalog["body_part_options"]
         self.assertEqual(len(catalog["items"]), 44)
-        self.assertEqual(len(PAIR_POINTS), 7)
-        for n, expected in [(1, 9), (2, 22), (3, 23)]:
+        self.assertEqual(len(PAIR_POINTS), 6)
+        for n, expected in [(1, 8), (2, 19), (3, 20)]:
             self.assertEqual(sum(allowed(p) for p in combinations(parts, n)), expected)
         self.assertFalse(allowed(["胸", "背", "腹"]))
-        self.assertFalse(allowed(["胸", "腿", "全身"]))
+        self.assertFalse(allowed(["胸", "臀腿", "有氧"]))
         for item in catalog["items"]:
             data = compile_selection(self.raw, {"selected_items": [item]})
             self.assertEqual(list(data["goals"]), [item["primary_body_part"]])
             self.assertEqual(len(data["modules"]), 1)
 
     def test_preference_precedes_old_time(self):
-        preferred = dict(start="2026-12-21T18:00", end="2026-12-21T18:30")
+        preferred = dict(start="2026-12-21T18:00", end="2026-12-21T18:50")
         backup = dict(start="2026-12-22T18:00", end="2026-12-22T19:00", penalty=1)
         raw = self.raw | dict(selected=["哑铃弯举", "锤式弯举"], windows=[backup],
                               settings={"weekly_days": 1})
@@ -43,7 +43,7 @@ class CatalogTests(unittest.TestCase):
         data = compile_selection(raw | dict(windows=[preferred, backup]))
         for method in ("cp", "stable"):
             result = solve(data, method, previous["sessions"])
-            self.assertEqual([s["start"] for s in result["sessions"]], [preferred["start"]])
+            self.assertEqual([s["occupied_start"] for s in result["sessions"]], [preferred["start"]])
             self.assertEqual(result["metrics"]["P"], 0)
             self.assertEqual(result["metrics"]["Q"], 0)
 
@@ -71,7 +71,7 @@ class CatalogTests(unittest.TestCase):
                         settings={"max_parts": 2, "weekly_days": 2})
         data = compile_selection(self.raw)
         r = solve(data)
-        self.assertEqual(r["metrics"]["Q"], 3)
+        self.assertEqual(r["metrics"]["Q"], 4)
         self.assertIn("胸＋臂（三头）", [s["combo"] for s in r["sessions"]])
 
     def test_validator_checks_parts(self):
@@ -93,8 +93,8 @@ class CatalogTests(unittest.TestCase):
             self.assertNotIn(name, offers)
             self.assertEqual(len(offers), len(set(offers)))
             a = session(data, part, self.raw["start"])
-            hours = 24 if part in {"肩", "腹", "全身"} else 48
-            limit = dt(a["training_end"]) + timedelta(hours=hours)
+            rest = {"臀腿": 2, "有氧": 0}.get(part, 1)
+            limit = dt(a["start"]) + timedelta(days=rest+1)
             self.assertFalse(conflict(data, a, session(data, part, limit)))
             self.assertTrue(conflict(data, a, session(data, part, limit-timedelta(minutes=1))))
 
@@ -127,7 +127,7 @@ def test_reference_respects_per_session_limits(raw, settings):
 
 def test_many_memos_do_not_change_plan(raw):
     selected = [x["name"] for x in json.loads(CATALOG.read_text(encoding="utf-8"))["items"]
-                if x["primary_body_part"] == "腿"]
+                if x["primary_body_part"] == "臀腿"]
     first = plan(raw | dict(selected=selected[:1]))
     many = plan(raw | dict(selected=selected))
     assert len(selected) > 6
@@ -148,11 +148,11 @@ def test_single_arm_has_no_unsolicited_training(raw):
 
 
 def test_time_rounding_and_no_room(raw):
-    raw.update(selected=["杠铃深蹲"], settings={"part_minutes": {"腿": 35}})
+    raw.update(selected=["杠铃深蹲"], settings={"part_minutes": {"臀腿": 35}})
     assert plan(raw)["plan"][0]["duration"] == 50
     raw["settings"]["max_session_minutes"] = 45
     r = plan(raw)
-    assert r["parameters"]["frequency"]["uncoverable"] == ["腿"]
+    assert r["parameters"]["frequency"]["uncoverable"] == ["臀腿"]
     assert r["metrics"]["D"] == 1 and not r["sessions"]
 
 
@@ -167,7 +167,7 @@ def test_memo_validation(raw):
     {"part_minutes": {"胸": 0}}, {"part_minutes": {"其他": 20}}, {"daily_sessions": 0},
     {"max_exercises": 2}, {"exercise_minutes": {}}, {"max_parts": False},
     {"weekly_days": 8}, {"recovery_hours_by_group": {"legs": -1}},
-    {"goals": {"腿": {"max": 1, "target": 2}}}, {"goals": {"肩": {"target": 2}}},
+    {"goals": {"臀腿": {"max": 1, "target": 2}}}, {"goals": {"肩": {"target": 2}}},
 ])
 def test_invalid_settings(raw, settings):
     with pytest.raises(ValueError):
@@ -208,7 +208,8 @@ def test_fixed_pair_exception_is_local_and_time_is_exact(raw):
     assert "胸＋背" not in data["modules"]
     result = plan(raw)
     fixed, = [s for s in result["plan"] if s["fixed"]]
-    assert fixed["duration"] == 65 and fixed["end"].endswith("19:15")
+    assert fixed["duration"] == 65 and fixed["training_end"].endswith("19:15")
+    assert fixed["end"].endswith("19:25")
     assert result["metrics"]["D"] == 0
     lock = [s for s in result["sessions"] if s["combo"] == fixed["combo"]]
     assert replan(raw | dict(locked=lock), result)["sessions"] == result["sessions"]
@@ -225,13 +226,13 @@ def test_fixed_only_repeat_completed_and_missed(raw):
     raw.update(now="2026-12-22T00:00")
     for status, n in [("completed", 1), ("missed", 0)]:
         updated = replan(raw | dict(history=[dict(a, status=status)]), first)
-        assert updated["weekly"][0]["counts"]["臀"] == n
+        assert updated["weekly"][0]["counts"]["臀腿"] == n
         assert updated["sessions"] == [b]
 
 
-def test_frequency_layers_agree_with_independent_recount(raw):
-    raw.update(selected=["平板卧推", "引体向上"], settings=dict(recovery_hours=0))
-    r = plan(raw)
+def test_legacy_frequency_layers_agree_with_independent_recount(raw):
+    raw.update(selected=["平板卧推", "引体向上"], settings=dict(recovery_days={"胸": 0, "背": 0}))
+    r = plan(raw, strategy="legacy")
     assert sorted(r["weekly"][0]["counts"].values()) == [1, 2]
     assert r["metrics"]["F"] == 1
     assert all(layer["value"] == r["metrics"][layer["objective"]] for layer in r["layers"])
@@ -241,11 +242,12 @@ def test_full_selection_scarce_slots_and_balance(raw):
     items = json.loads(CATALOG.read_text(encoding="utf-8"))["items"]
     raw["selected"] = [a["name"] for a in items]
     r = plan(raw)
-    assert r["parameters"]["frequency"]["minimum_sessions"] == 5
-    assert r["metrics"]["D"] == 3
-    assert r["metrics"]["F"] == 18
-    assert r["metrics"]["Q"] == 9
-    assert all(layer["value"] == r["metrics"][layer["objective"]] for layer in r["layers"])
+    assert r["parameters"]["frequency"]["minimum_sessions"] == 4
+    assert r["metrics"]["D"] == 2
+    assert r["metrics"]["F"] == 12
+    assert r["metrics"]["Q"] == 6
+    assert r["scoring"]["components"]["Q"] == -6
+    assert len({p for s in r["plan"] for p in s["contributions"]}) == 6
 
 
 def test_all_subsets_against_independent_single_or_pair_enumeration(raw):
@@ -267,6 +269,6 @@ def test_all_subsets_against_independent_single_or_pair_enumeration(raw):
                 options.append(cover(tuple(x for x in rest if x != b)))
         return 1 + min(options)
 
-    for n in range(10):
+    for n in range(len(catalog["body_part_options"])+1):
         for subset in combinations(catalog["body_part_options"], n):
             assert frequency_reference(subset, modules, 3)["minimum_sessions"] == cover(subset)

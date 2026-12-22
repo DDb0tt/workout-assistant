@@ -9,8 +9,12 @@ from .objectives import build_objectives
 from .validate import validate
 from .weighted import build_weighted, reduce_candidates
 
+DEFAULT_STRATEGY = "weighted"
 
-def solve(data, method="cp", reference=None, limit=10.0, seed=0, *, strategy="legacy"):
+
+def solve(data, method="cp", reference=None, limit=10.0, seed=0, *, strategy=None):
+    if strategy is None:
+        strategy = DEFAULT_STRATEGY if "catalog_limits" in data and method != "greedy" else "legacy"
     if strategy not in ("weighted", "legacy"):
         raise ValueError("Unknown scheduling strategy")
     weighted = strategy == "weighted"

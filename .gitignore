@@ -2,3 +2,13 @@
 __pycache__/
 *.py[cod]
 .pytest_cache/
+.env
+.env.*
+!.env.example
+*.log
+.coverage
+htmlcov/
+.ruff_cache/
+.vite/
+
+/algorithm/docs/工作底稿/
